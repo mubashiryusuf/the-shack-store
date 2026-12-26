@@ -1,0 +1,10 @@
+# Netlify build configuration for The Shack (Next.js App Router).
+# Netlify auto-detects Next.js and applies its OpenNext-based runtime;
+# route handlers that use MongoDB run as Node.js serverless functions.
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+  NEXT_TELEMETRY_DISABLED = "1"

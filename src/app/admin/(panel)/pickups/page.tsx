@@ -1,0 +1,79 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ShoppingBag } from "lucide-react";
+import { formatPrice } from "@/lib/utils";
+import { listPickups } from "@/modules/pickups/pickup.service";
+import { PICKUP_RULES, addDays, formatDay, isCalendarDate, kitchenNow } from "@/modules/pickups/pickup.rules";
+import { PICKUP_STATUSES, PICKUP_STATUS_LABELS } from "@/modules/pickups/pickup.types";
+import { Button, Card, EmptyState, Input, PageHeader, buttonClass } from "@/components/admin/ui";
+import { FilterSelect } from "@/components/admin/filter-bar";
+import { LiveRefresh } from "@/components/admin/live-refresh";
+import { PickupTable } from "@/components/admin/pickup-table";
+
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Orders" };
+
+export default async function PickupsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const query = await searchParams;
+  const date = typeof query.date === "string" && isCalendarDate(query.date) ? query.date : undefined;
+  const status = PICKUP_STATUSES.find((s) => s === query.status);
+  const today = kitchenNow().date;
+  const orders = await listPickups({ date, status });
+  const total = orders.filter((o) => o.status !== "cancelled" && o.status !== "no_show").reduce((n, o) => n + o.total, 0);
+
+  return (
+    <>
+      <LiveRefresh />
+      <PageHeader
+        title="Orders"
+        description={`${date ? formatDay(date) : "Today and later"}: ${formatPrice(total)}. New orders appear here by themselves. Each pickup time takes ${PICKUP_RULES.ordersPerSlot} orders.`}
+        actions={
+          date ? (
+            <>
+              <Link href={`/admin/pickups?date=${addDays(date, -1)}`} className={buttonClass("outline")}>
+                Day before
+              </Link>
+              <Link href={`/admin/pickups?date=${addDays(date, 1)}`} className={buttonClass("outline")}>
+                Day after
+              </Link>
+            </>
+          ) : (
+            <Link href={`/admin/pickups?date=${today}`} className={buttonClass("outline")}>
+              Today only
+            </Link>
+          )
+        }
+      />
+      <Card className="overflow-hidden">
+        {/* A new date or status remounts the form so it shows the current filter. */}
+        <form key={`${date}-${status}`} action="/admin/pickups" className="flex flex-wrap items-end gap-3 border-b border-neutral-200 p-3 sm:p-4">
+          <div>
+            <label htmlFor="filter-date" className="mb-1 block text-xs font-medium text-neutral-600">
+              Day
+            </label>
+            <Input id="filter-date" type="date" name="date" defaultValue={date} />
+          </div>
+          <FilterSelect id="filter-status" name="status" label="Status" defaultValue={status}>
+            <option value="">All</option>
+            {PICKUP_STATUSES.map((s) => (
+              <option key={s} value={s}>
+                {PICKUP_STATUS_LABELS[s]}
+              </option>
+            ))}
+          </FilterSelect>
+          <Button type="submit">Show</Button>
+          {date || status ? (
+            <Link href="/admin/pickups" className={buttonClass("outline")}>
+              Show all upcoming
+            </Link>
+          ) : null}
+        </form>
+        {orders.length === 0 ? (
+          <EmptyState icon={<ShoppingBag className="size-8" aria-hidden="true" />} title="No orders here" description="Orders from the website show up as soon as customers place them." />
+        ) : (
+          <PickupTable orders={orders} showDate={!date} />
+        )}
+      </Card>
+    </>
+  );
+}
