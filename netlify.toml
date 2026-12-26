@@ -8,3 +8,5 @@
 [build.environment]
   NODE_VERSION = "22"
   NEXT_TELEMETRY_DISABLED = "1"
+  # The test database is not needed to build the site.
+  MONGOMS_DISABLE_POSTINSTALL = "1"
