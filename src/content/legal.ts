@@ -1,3 +1,5 @@
+import { WEBSITE_ORDERS } from "./business";
+
 /**
  * Policies shown on /terms and /privacy. Drafted for the takeaway site; the
  * restaurant should read them before launch. Bump LEGAL_LAST_UPDATED when the substance changes.
@@ -12,7 +14,9 @@ export const TERMS_SECTIONS: LegalSection[] = [
     title: "Takeaway orders",
     points: [
       "Orders are for collection from our counter. We do not deliver orders placed on this website.",
-      "Your order is placed when you see an order number. You can follow it on the My order page.",
+      WEBSITE_ORDERS
+        ? "Your order is placed when you see an order number. You can follow it on the My order page."
+        : "The website writes your order out and you send it to us on WhatsApp. It is placed once we reply to confirm the items, the price and the time.",
       "Please give a phone number we can reach you on, in case something is unavailable or running late.",
     ],
   },
@@ -21,7 +25,9 @@ export const TERMS_SECTIONS: LegalSection[] = [
     title: "Prices and paying",
     points: [
       "You pay at the counter when you collect. The website never asks for card details.",
-      "Prices are in Pakistani Rupees. You pay the total shown when you placed the order.",
+      WEBSITE_ORDERS
+        ? "Prices are in Pakistani Rupees. You pay the total shown when you placed the order."
+        : "Prices are in Pakistani Rupees. You pay the total we confirm in the chat.",
     ],
   },
   {
@@ -29,28 +35,35 @@ export const TERMS_SECTIONS: LegalSection[] = [
     title: "Collecting",
     points: [
       "Pickup times are our best estimate. At busy times your food can take a few minutes longer.",
-      "Bring your order number or give the name on the order.",
+      WEBSITE_ORDERS ? "Bring your order number or give the name on the order." : "Give the name on the order.",
       "If you are running late, call us so we know to expect you.",
     ],
   },
   {
     id: "cancelling",
     title: "Changing or cancelling",
-    points: [
-      "You can cancel for free on the My order page until the kitchen starts on your food. After that, please call us.",
-      "To change an order, cancel it and place a new one, or call us.",
-    ],
+    points: WEBSITE_ORDERS
+      ? [
+          "You can cancel for free on the My order page until the kitchen starts on your food. After that, please call us.",
+          "To change an order, cancel it and place a new one, or call us.",
+        ]
+      : ["To change or cancel an order, message us in the same WhatsApp chat or call us. You can cancel for free until the kitchen starts on your food."],
   },
   {
     id: "allergies",
     title: "Allergies",
     points: ["Call us before you order if anyone eating has an allergy. A note on the order may not be enough."],
   },
-  {
-    id: "whatsapp-orders",
-    title: "Orders on WhatsApp",
-    points: ["Sending us a list on WhatsApp starts a chat. That order is placed once we reply to confirm the items, the price and the time."],
-  },
+  // Without website orders the first section already says this.
+  ...(WEBSITE_ORDERS
+    ? [
+        {
+          id: "whatsapp-orders",
+          title: "Orders on WhatsApp",
+          points: ["Sending us a list on WhatsApp starts a chat. That order is placed once we reply to confirm the items, the price and the time."],
+        },
+      ]
+    : []),
 ];
 
 export const PRIVACY_SECTIONS: LegalSection[] = [
@@ -63,7 +76,9 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
   {
     id: "on-your-phone",
     title: "What stays in your browser",
-    points: ["The dishes you have picked, and the number and phone of your latest order so the My order page can show it. Clearing your browser data removes them."],
+    points: [WEBSITE_ORDERS
+        ? "The dishes you have picked, and the number and phone of your latest order so the My order page can show it. Clearing your browser data removes them."
+        : "The dishes you have picked, and whether you chose light or dark mode. Clearing your browser data removes them."],
   },
   {
     id: "how-we-use-it",

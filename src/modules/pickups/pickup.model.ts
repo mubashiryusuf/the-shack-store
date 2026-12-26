@@ -1,5 +1,5 @@
 import { Schema, model, models, type Model, type Types } from "mongoose";
-import { PICKUP_STATUSES, type PickupItem, type PickupStatus } from "./pickup.types";
+import { PICKUP_SOURCES, PICKUP_STATUSES, type PickupItem, type PickupSource, type PickupStatus } from "./pickup.types";
 
 export interface PickupDoc {
   _id: Types.ObjectId;
@@ -14,6 +14,8 @@ export interface PickupDoc {
   phone: string;
   notes: string;
   status: PickupStatus;
+  source: PickupSource;
+  createdBy: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -37,9 +39,11 @@ const pickupSchema = new Schema<PickupDoc>(
     items: { type: [itemSchema], required: true },
     total: { type: Number, required: true, min: 0 },
     name: { type: String, required: true, maxlength: 80 },
-    phone: { type: String, required: true, maxlength: 16 },
+    phone: { type: String, default: "", maxlength: 16 },
     notes: { type: String, default: "", maxlength: 300 },
     status: { type: String, enum: PICKUP_STATUSES, default: "received" },
+    source: { type: String, enum: PICKUP_SOURCES, default: "website" },
+    createdBy: { type: String, default: "", maxlength: 80 },
   },
   { timestamps: true, collection: "pickups" },
 );

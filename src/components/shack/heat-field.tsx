@@ -6,15 +6,18 @@ const VERTEX = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
 
 /**
  * A thermal camera pointed at the griddle: rising noise mapped through a cold-to-white-hot
- * scale, with faint contour lines at each step of temperature.
+ * scale, with faint contour lines at each step of temperature. In light mode (`l` = 1) the scale
+ * runs from cream to orange instead, so dark text reads on all of it.
  */
 const FRAGMENT = `precision mediump float;
-uniform vec2 r;uniform float t,h;uniform vec2 m;uniform float mh;uniform vec2 c;
+uniform vec2 r;uniform float t,h,l;uniform vec2 m;uniform float mh;uniform vec2 c;
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
 vec4 k=fract(sin(vec4(dot(i,vec2(127.1,311.7)),dot(i+vec2(1,0),vec2(127.1,311.7)),dot(i+vec2(0,1),vec2(127.1,311.7)),dot(i+1.,vec2(127.1,311.7))))*43758.5453);
 return mix(mix(k.x,k.y,f.x),mix(k.z,k.w,f.x),f.y);}
 float f(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*n(p);p=p*2.03+7.1;a*=.5;}return s;}
 vec3 heat(float x){
+if(l>.5){vec3 a=vec3(1.,.98,.945),b=vec3(1.,.91,.74),d=vec3(1.,.80,.44),e=vec3(1.,.67,.25),g=vec3(.98,.50,.18),w=vec3(.96,.38,.14);
+return x<.2?mix(a,b,x/.2):x<.42?mix(b,d,(x-.2)/.22):x<.62?mix(d,e,(x-.42)/.2):x<.82?mix(e,g,(x-.62)/.2):mix(g,w,min((x-.82)/.18,1.));}
 vec3 a=vec3(.055,.027,.125),b=vec3(.255,.06,.33),d=vec3(.70,.12,.36),e=vec3(.96,.32,.12),g=vec3(1.,.69,.13),w=vec3(1.,.95,.78);
 return x<.2?mix(a,b,x/.2):x<.42?mix(b,d,(x-.2)/.22):x<.62?mix(d,e,(x-.42)/.2):x<.82?mix(e,g,(x-.62)/.2):mix(g,w,min((x-.82)/.18,1.));}
 void main(){vec2 u=gl_FragCoord.xy/r;float s=r.x/r.y;vec2 p=vec2(u.x*s,u.y);
@@ -23,8 +26,8 @@ float v=f(p*2.1+q*1.5+vec2(0.,-t*.24));
 vec2 o=(u-c)*vec2(s*.8,1.15);float core=exp(-dot(o,o)*4.6);
 vec2 d=(u-m)*vec2(s,1.);float hand=exp(-dot(d,d)*16.)*mh;
 float x=core*(.42+.72*v)*h+hand*(.25+.35*v)+(v-.42)*.16*h;
-float l=abs(fract(x*13.)-.5);vec3 col=heat(clamp(x,0.,.93));
-col+=smoothstep(.47,.5,l)*.05;gl_FragColor=vec4(col,1.);}`;
+float k=abs(fract(x*13.)-.5);vec3 col=heat(clamp(x,0.,.93));
+col+=smoothstep(.47,.5,k)*(l>.5?-.04:.05);gl_FragColor=vec4(col,1.);}`;
 
 /** `cx`/`cy`: where the hot spot sits (0 to 1, from bottom left). `heat`: how hot it gets. */
 export function HeatField({ cx = 0.5, cy = 0.36, heat = 1, className }: { cx?: number; cy?: number; heat?: number; className?: string }) {
@@ -51,8 +54,9 @@ export function HeatField({ cx = 0.5, cy = 0.36, heat = 1, className }: { cx?: n
     gl.enableVertexAttribArray(0);
     gl.bindAttribLocation(program, 0, "p");
     gl.vertexAttribPointer(gl.getAttribLocation(program, "p"), 2, gl.FLOAT, false, 0, 0);
-    const at = Object.fromEntries(["r", "t", "h", "m", "mh", "c"].map((k) => [k, gl.getUniformLocation(program, k)]));
+    const at = Object.fromEntries(["r", "t", "h", "l", "m", "mh", "c"].map((k) => [k, gl.getUniformLocation(program, k)]));
 
+    const root = canvas.closest("[data-theme]");
     const pointer = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5, heat: 0, target: 0 };
     const still = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
@@ -63,6 +67,7 @@ export function HeatField({ cx = 0.5, cy = 0.36, heat = 1, className }: { cx?: n
       gl.uniform2f(at.r, canvas.width, canvas.height);
       gl.uniform1f(at.t, time / 1000);
       gl.uniform1f(at.h, heat);
+      gl.uniform1f(at.l, root?.getAttribute("data-theme") === "light" ? 1 : 0);
       gl.uniform2f(at.c, cx, cy);
       gl.uniform2f(at.m, pointer.x, pointer.y);
       gl.uniform1f(at.mh, pointer.heat);
@@ -106,11 +111,15 @@ export function HeatField({ cx = 0.5, cy = 0.36, heat = 1, className }: { cx?: n
     io.observe(canvas);
     still.addEventListener("change", restart);
     if (window.matchMedia("(pointer: fine)").matches) window.addEventListener("pointermove", onMove, { passive: true });
+    // Light or dark was switched: redraw at once, also when nothing is moving.
+    const themed = new MutationObserver(() => draw(still.matches ? 9000 : last));
+    if (root) themed.observe(root, { attributeFilter: ["data-theme"] });
     canvas.dataset.on = "true";
     return () => {
       cancelAnimationFrame(frame);
       ro.disconnect();
       io.disconnect();
+      themed.disconnect();
       still.removeEventListener("change", restart);
       window.removeEventListener("pointermove", onMove);
     };

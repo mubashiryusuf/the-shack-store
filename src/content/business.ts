@@ -11,7 +11,7 @@ export const BUSINESS = {
   name: "The Shack",
   tagline: "Come hungry, leave happy",
   description:
-    "Burgers, pizza, shawarmas, wings and family deals from Broadway Commercial, Park View City, Lahore. Order online, choose a pickup time and pay when you collect.",
+    "Zinger and smash burgers, pizza, shawarma, wings and family deals in Park View City, Lahore. Order on WhatsApp to collect, or call for free home delivery.",
   phone: "+92 311 6666926",
   /** Digits for wa.me links. TODO(owner): confirm this number is on WhatsApp; Google only lists it as the phone. */
   whatsappDigits: "923116666926",
@@ -39,6 +39,13 @@ export const FREE_DELIVERY = "Free home delivery when you call";
  * true and remove the redirects in next.config.mjs.
  */
 export const ONLINE_CHECKOUT: boolean = false;
+
+/**
+ * Placing orders on the website itself. Off for now: the order page writes the order out and
+ * the customer sends it on WhatsApp, and POST /api/v1/pickups refuses orders. Staff add orders
+ * in Admin → Orders → New order. Set to true to bring website orders and My order back.
+ */
+export const WEBSITE_ORDERS: boolean = false;
 
 export const TEL_HREF = `tel:+${BUSINESS.whatsappDigits}`;
 
@@ -151,14 +158,20 @@ export function getOpenStatus(now: Date = new Date()): OpenStatus {
   return { open: false, detail: "Closed" };
 }
 
+/** What people nearby search for. The page titles and text use the same words; Google ignores this list itself. */
 export const SEO_KEYWORDS = [
   "The Shack Lahore",
   "The Shack Park View City",
-  "burgers Park View City Lahore",
-  "zinger burger Park View City",
+  "burger Park View City Lahore",
+  "zinger burger Lahore",
+  "smash burger Lahore",
+  "pizza Park View City Lahore",
   "pizza deals Lahore",
   "shawarma Park View City",
-  "smash burger Lahore",
-  "takeaway Park View City Lahore",
-  "order burgers online Lahore",
+  "chicken wings Lahore",
+  "fast food Park View City",
+  "restaurants in Park View City Lahore",
+  "takeaway Park View City",
+  "home delivery Park View City Lahore",
+  "WhatsApp food order Lahore",
 ];

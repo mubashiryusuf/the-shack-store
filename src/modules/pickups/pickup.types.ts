@@ -1,6 +1,17 @@
 export const PICKUP_STATUSES = ["received", "preparing", "ready", "collected", "cancelled", "no_show"] as const;
 export type PickupStatus = (typeof PICKUP_STATUSES)[number];
 
+/** Where an order came from. Everything but "website" is added by staff in the admin. */
+export const PICKUP_SOURCES = ["website", "counter", "whatsapp", "phone"] as const;
+export type PickupSource = (typeof PICKUP_SOURCES)[number];
+
+export const PICKUP_SOURCE_LABELS: Record<PickupSource, string> = {
+  website: "Website",
+  counter: "At the counter",
+  whatsapp: "WhatsApp",
+  phone: "Phone call",
+};
+
 export const PICKUP_STATUS_LABELS: Record<PickupStatus, string> = {
   received: "Order received",
   preparing: "Being made",
@@ -50,7 +61,11 @@ export interface PickupConfirmationDTO {
 /** Full order for the admin panel. */
 export interface PickupDTO extends PickupConfirmationDTO {
   id: string;
+  /** Empty when staff took the order without one. */
   phone: string;
+  source: PickupSource;
+  /** The staff member who added it. Empty for website orders. */
+  createdBy: string;
   notes: string;
   createdAt: string;
 }

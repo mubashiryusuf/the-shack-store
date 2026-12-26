@@ -8,7 +8,7 @@ import "./globals.css";
 const sign = Anybody({ variable: "--font-sign", subsets: ["latin"], axes: ["wdth"], display: "swap" });
 const body = Onest({ variable: "--font-body", subsets: ["latin"], display: "swap" });
 
-const TITLE = "The Shack, Park View City Lahore: takeaway smash burgers, chicken and pizza";
+const TITLE = "The Shack | Burgers, Pizza & Shawarma in Park View City, Lahore";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
@@ -24,7 +24,7 @@ export const viewport: Viewport = { themeColor: "#0e0720" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-scroll-behavior="smooth" className={`${sign.variable} ${body.variable} h-full antialiased`}>
+    <html lang="en-PK" data-scroll-behavior="smooth" className={`${sign.variable} ${body.variable} h-full antialiased`}>
       {/* Browser extensions (e.g. ColorZilla) inject attributes into <body> before hydration. */}
       <body className="flex min-h-full flex-col" suppressHydrationWarning>
         {children}

@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { MessageCircle } from "lucide-react";
-import { BUSINESS, LARGE_ORDER_ENQUIRY, TEL_HREF, menuOrderMessage, whatsappLink } from "@/content/business";
+import { BUSINESS, LARGE_ORDER_ENQUIRY, TEL_HREF, WEBSITE_ORDERS, menuOrderMessage, whatsappLink } from "@/content/business";
+import { newKey } from "@/lib/new-key";
 import { cn, formatPrice } from "@/lib/utils";
 import { PICKUP_RULES, addDays, formatDay, formatPickup, kitchenNow } from "@/modules/pickups/pickup.rules";
 import type { PickupConfirmationDTO, PickupDay } from "@/modules/pickups/pickup.types";
@@ -18,7 +19,7 @@ import { Field, FieldError, Select, inputCls } from "./field";
 import { saveLastOrder } from "./last-order";
 import { QtyControl } from "./qty-control";
 import { Ticket } from "./ticket";
-import { whatsappOrderLink } from "./whatsapp-order";
+import { openWhatsapp, whatsappOrderLink, whatsappOrderMessage } from "./whatsapp-order";
 
 type Errors = Partial<Record<"items" | "time" | "name" | "phone" | "form", string>>;
 /** The id to focus for each error, in page order. */
@@ -28,16 +29,6 @@ const FOCUS_ORDER = [
   ["name", "name"],
   ["phone", "phone"],
 ] as const;
-
-/** crypto.randomUUID needs https; phones testing over the local network don't have it. */
-function newKey(): string {
-  if (typeof crypto.randomUUID === "function") return crypto.randomUUID();
-  const b = crypto.getRandomValues(new Uint8Array(16));
-  b[6] = (b[6] & 15) | 64;
-  b[8] = (b[8] & 63) | 128;
-  const h = Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
-  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
-}
 
 function dayLabel(date: string): string {
   const today = kitchenNow().date;
@@ -52,6 +43,8 @@ export function OrderForm({ dishes, initialDays }: { dishes: OrderDish[]; initia
   const [errors, setErrors] = useState<Errors>({});
   const [saving, setSaving] = useState(false);
   const [done, setDone] = useState<{ order: PickupConfirmationDTO; whatsapp: string; viaWhatsapp: boolean } | null>(null);
+  /** WhatsApp-only ordering: the chat that was opened, and what was typed in case they come back to change it. */
+  const [sent, setSent] = useState<{ href: string; name: string; notes: string; open: boolean } | null>(null);
   const doneRef = useRef<HTMLHeadingElement>(null);
   /** Same key until the order changes, so a retry after a lost connection can't order twice. */
   const attempt = useRef<{ content: string; key: string } | null>(null);
@@ -78,16 +71,16 @@ export function OrderForm({ dishes, initialDays }: { dishes: OrderDish[]; initia
   }, [initialDays.length]);
 
   useEffect(() => {
-    if (done) {
+    if (done || sent?.open) {
       window.scrollTo({ top: 0 });
       doneRef.current?.focus({ preventScroll: true });
     }
-  }, [done]);
+  }, [done, sent?.open]);
 
   if (done) {
     return (
       <div className="mx-auto w-full max-w-xl">
-        <h2 ref={doneRef} tabIndex={-1} className="display text-5xl text-white outline-none sm:text-6xl">
+        <h2 ref={doneRef} tabIndex={-1} className="display text-5xl text-silver-50 outline-none sm:text-6xl">
           We have your order
         </h2>
         <p className="mt-5 mb-8 text-lg leading-relaxed">
@@ -105,6 +98,37 @@ export function OrderForm({ dishes, initialDays }: { dishes: OrderDish[]; initia
             <span className="sr-only"> (opens in a new tab)</span>
           </a>
         </div>
+      </div>
+    );
+  }
+
+  if (sent?.open) {
+    return (
+      <div className="mx-auto w-full max-w-xl">
+        <h2 ref={doneRef} tabIndex={-1} className="display text-5xl text-silver-50 outline-none sm:text-6xl">
+          Now press send in WhatsApp
+        </h2>
+        <p className="mt-5 text-lg leading-relaxed">Your dishes, quantities and total are written out in the chat. Your order reaches us when you send it, and we reply there to confirm.</p>
+        <div className="mt-8 flex flex-wrap gap-4">
+          <a href={sent.href} target="_blank" rel="noopener noreferrer" data-wa="order" className={btn("whatsapp", "h-13 px-7")}>
+            <MessageCircle className="size-5" aria-hidden="true" />
+            Open WhatsApp again
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
+          <button type="button" onClick={() => setSent({ ...sent, open: false })} className={btn("glass", "h-13 px-7")}>
+            Change my order
+          </button>
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            clearBasket();
+            router.push("/menu");
+          }}
+          className="mt-6 min-h-11 font-semibold underline underline-offset-4"
+        >
+          I&apos;ve sent it, clear my order
+        </button>
       </div>
     );
   }
@@ -158,8 +182,16 @@ export function OrderForm({ dishes, initialDays }: { dishes: OrderDish[]; initia
 
     const missed: Errors = {};
     if (lines.some((l) => l.soldOut)) missed.items = "Remove the dishes that are sold out";
-    if (!slot) missed.time = "Choose a pickup time";
     if (text("name").length < 2) missed.name = "Enter your name";
+    if (!WEBSITE_ORDERS) {
+      if (Object.keys(missed).length > 0) return showErrors(missed);
+      const [name, notes] = [text("name"), text("notes")];
+      const href = whatsappLink(whatsappOrderMessage({ items: lines, total, slot, name, notes }));
+      openWhatsapp(href, "order");
+      setErrors({});
+      return setSent({ href, name, notes, open: true });
+    }
+    if (!slot) missed.time = "Choose a pickup time";
     if (!text("phone")) missed.phone = "Enter your phone number";
     if (!slot || Object.keys(missed).length > 0) return showErrors(missed);
 
@@ -198,7 +230,7 @@ export function OrderForm({ dishes, initialDays }: { dishes: OrderDish[]; initia
     }
   }
 
-  const legend = "mb-5 text-2xl font-bold text-white";
+  const legend = "mb-5 text-2xl font-bold text-silver-50";
 
   return (
     <form
@@ -220,8 +252,8 @@ export function OrderForm({ dishes, initialDays }: { dishes: OrderDish[]; initia
             {lines.map((l) => (
               <li key={l.key} className="flex flex-wrap items-center gap-x-3 gap-y-3 py-4 first:pt-0 sm:gap-x-4 sm:flex-nowrap">
                 {l.image ? <Image src={l.image} alt="" width={88} height={88} className="size-16 shrink-0 rounded-2xl object-cover sm:size-20 sm:rounded-3xl" /> : null}
-                <div className="min-w-0 flex-1">
-                  <h3 className="text-lg font-bold text-white">{l.name}</h3>
+                <div className="min-w-[45%] flex-1">
+                  <h3 className="text-lg font-bold text-silver-50">{l.name}</h3>
                   <p className="tabular-nums">{l.soldOut ? "Sold out" : formatPrice(l.price * l.qty)}</p>
                 </div>
                 {l.soldOut ? (
@@ -237,13 +269,13 @@ export function OrderForm({ dishes, initialDays }: { dishes: OrderDish[]; initia
           {missing.length > 0 ? (
             <p className="mt-4">
               Something you picked earlier is no longer on the menu.{" "}
-              <button type="button" onClick={() => missing.forEach((key) => changeQty(key, -PICKUP_RULES.maxEach))} className="min-h-11 font-semibold text-glow underline underline-offset-4">
+              <button type="button" onClick={() => missing.forEach((key) => changeQty(key, -PICKUP_RULES.maxEach))} className="min-h-11 font-semibold text-gold-300 underline underline-offset-4">
                 Clear it
               </button>
             </p>
           ) : null}
           <FieldError id="items-error" message={errors.items} />
-          <Link href="/menu" className="mt-3 inline-flex min-h-11 items-center font-semibold text-glow underline underline-offset-4">
+          <Link href="/menu" className="mt-3 inline-flex min-h-11 items-center font-semibold text-gold-300 underline underline-offset-4">
             Add something else
           </Link>
         </section>
@@ -281,10 +313,10 @@ export function OrderForm({ dishes, initialDays }: { dishes: OrderDish[]; initia
           ) : (
             <p className="text-lg">
               {failed ? "Pickup times didn't load." : "There are no pickup times left online."} Call{" "}
-              <a href={TEL_HREF} className="font-semibold text-glow underline underline-offset-4">
+              <a href={TEL_HREF} className="font-semibold text-gold-300 underline underline-offset-4">
                 {BUSINESS.phone}
               </a>{" "}
-              to order.
+              to order{WEBSITE_ORDERS ? "" : ", or send your order and we'll agree a time in the chat"}.
             </p>
           )}
           <FieldError id="time-error" message={errors.time} />
@@ -292,15 +324,17 @@ export function OrderForm({ dishes, initialDays }: { dishes: OrderDish[]; initia
 
         <fieldset className="grid gap-6 sm:grid-cols-2">
           <legend className={legend}>Who is collecting?</legend>
-          <Field id="name" label="Name" error={errors.name}>
-            <input id="name" name="name" autoComplete="name" maxLength={80} required aria-invalid={!!errors.name} aria-describedby="name-error" className={cn(inputCls, "h-14")} />
+          <Field id="name" label="Name" error={errors.name} className={WEBSITE_ORDERS ? undefined : "sm:col-span-2"}>
+            <input id="name" name="name" defaultValue={sent?.name} autoComplete="name" maxLength={80} required aria-invalid={!!errors.name} aria-describedby="name-error" className={cn(inputCls, "h-14")} />
           </Field>
-          <Field id="phone" label="Phone" error={errors.phone}>
-            <input id="phone" name="phone" type="tel" autoComplete="tel" maxLength={24} required placeholder="0300 1234567" aria-invalid={!!errors.phone} aria-describedby="phone-error" className={cn(inputCls, "h-14")} />
-          </Field>
+          {WEBSITE_ORDERS ? (
+            <Field id="phone" label="Phone" error={errors.phone}>
+              <input id="phone" name="phone" type="tel" autoComplete="tel" maxLength={24} required placeholder="0300 1234567" aria-invalid={!!errors.phone} aria-describedby="phone-error" className={cn(inputCls, "h-14")} />
+            </Field>
+          ) : null}
           <Field id="notes" label="Note for the kitchen" optional className="sm:col-span-2">
-            {hasFlavours ? <p className="mb-3 text-glow">Your deal comes with pizza or pasta. Tell us the flavours you want.</p> : null}
-            <textarea id="notes" name="notes" rows={3} maxLength={300} placeholder={hasFlavours ? "One Tikka and one Fajita, please" : "No onion, sauce on the side"} className={cn(inputCls, "py-3.5")} />
+            {hasFlavours ? <p className="mb-3 text-gold-300">Your deal comes with pizza or pasta. Tell us the flavours you want.</p> : null}
+            <textarea id="notes" name="notes" defaultValue={sent?.notes} rows={3} maxLength={300} placeholder={hasFlavours ? "One Tikka and one Fajita, please" : "No onion, sauce on the side"} className={cn(inputCls, "py-3.5")} />
           </Field>
         </fieldset>
       </div>
@@ -309,22 +343,24 @@ export function OrderForm({ dishes, initialDays }: { dishes: OrderDish[]; initia
         <p>
           {count} {count === 1 ? "item" : "items"}, to collect
         </p>
-        <p className="mt-1 text-xl font-bold text-white" aria-live="polite">
-          {slot ? formatPickup(slot.date, slot.time) : "Choose a time"}
+        <p className="mt-1 text-xl font-bold text-silver-50" aria-live="polite">
+          {slot ? formatPickup(slot.date, slot.time) : WEBSITE_ORDERS ? "Choose a time" : "As soon as possible"}
         </p>
-        <p className="display display-slim mt-6 text-5xl text-glow tabular-nums" aria-live="polite">
+        <p className="display display-slim mt-6 text-5xl text-gold-300 tabular-nums" aria-live="polite">
           {formatPrice(total)}
         </p>
-        <button type="submit" disabled={saving} className={btn("hot", "mt-6 h-15 w-full px-6 text-lg")}>
-          {saving ? "Sending…" : "Place order"}
-        </button>
-        <button type="submit" name="via" value="whatsapp" disabled={saving} className={btn("whatsapp", "mt-3 h-15 w-full px-6 text-lg")}>
+        {WEBSITE_ORDERS ? (
+          <button type="submit" disabled={saving} className={btn("hot", "mt-6 h-15 w-full px-6 text-lg")}>
+            {saving ? "Sending…" : "Place order"}
+          </button>
+        ) : null}
+        <button type="submit" name="via" value="whatsapp" disabled={saving} className={btn("whatsapp", cn("h-15 w-full px-6 text-lg", WEBSITE_ORDERS ? "mt-3" : "mt-6"))}>
           <MessageCircle className="size-5.5" aria-hidden="true" />
           Order on WhatsApp
         </button>
         <FieldError id="form-error" message={errors.form} className="mt-3" />
         <p className="mt-5 leading-relaxed">
-          Both ways save your order, so you can follow it on My order. You pay at the counter. Want it delivered? Call{" "}
+          {WEBSITE_ORDERS ? "Both ways save your order, so you can follow it on My order." : "WhatsApp opens with your whole order written out. Press send, and we reply to confirm it."} You pay at the counter. Want it delivered? Call{" "}
           <a href={TEL_HREF} className="whitespace-nowrap underline underline-offset-4">
             {BUSINESS.phone}
           </a>
@@ -339,7 +375,7 @@ export function OrderForm({ dishes, initialDays }: { dishes: OrderDish[]; initia
           .
         </p>
         {count >= PICKUP_RULES.maxItems || errors.form ? (
-          <a href={whatsappLink(count >= PICKUP_RULES.maxItems ? LARGE_ORDER_ENQUIRY : menuOrderMessage(lines))} target="_blank" rel="noopener noreferrer" data-wa="menu-order" className="mt-3 inline-flex min-h-11 items-center font-semibold text-white underline underline-offset-4">
+          <a href={whatsappLink(count >= PICKUP_RULES.maxItems ? LARGE_ORDER_ENQUIRY : menuOrderMessage(lines))} target="_blank" rel="noopener noreferrer" data-wa="menu-order" className="mt-3 inline-flex min-h-11 items-center font-semibold text-silver-50 underline underline-offset-4">
             {count >= PICKUP_RULES.maxItems ? "Need more? Ask on WhatsApp" : "Not working? Message us your order"}
             <span className="sr-only"> (opens in a new tab)</span>
           </a>

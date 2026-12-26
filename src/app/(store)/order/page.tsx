@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { WEBSITE_ORDERS } from "@/content/business";
 import { PageHeader } from "@/components/ui/page-header";
 import { Container } from "@/components/ui/container";
 import { toOrderDish } from "@/components/order/dish";
@@ -7,7 +8,7 @@ import { loadMenu, loadPickupDays } from "../_lib/queries";
 
 export const metadata: Metadata = {
   title: "Your order",
-  description: "Choose a pickup time and place your takeaway order at The Shack.",
+  description: WEBSITE_ORDERS ? "Choose a pickup time and place your takeaway order at The Shack." : "Send your takeaway order to The Shack on WhatsApp.",
   robots: { index: false },
 };
 

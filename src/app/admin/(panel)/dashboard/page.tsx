@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ShoppingBag } from "lucide-react";
+import { Plus, ShoppingBag } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
 import { getPickupsOverview } from "@/modules/pickups/pickup.service";
 import { formatDay, kitchenNow } from "@/modules/pickups/pickup.rules";
@@ -31,7 +31,14 @@ export default async function DashboardPage() {
   return (
     <>
       <LiveRefresh />
-      <PageHeader title="Dashboard" description={formatDay(today)} />
+      <PageHeader title="Dashboard" description={formatDay(today)}
+        actions={
+          <Link href="/admin/pickups/new" className={buttonClass()}>
+            <Plus className="size-4" aria-hidden="true" />
+            New order
+          </Link>
+        }
+      />
       <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
         <Figure label="New orders" value={overview.waiting} helper="Not started yet" href="/admin/pickups?status=received" />
         <Figure label="Orders for today" value={overview.ordersToday} helper="Cancelled ones left out" href={`/admin/pickups?date=${today}`} />
@@ -48,7 +55,7 @@ export default async function DashboardPage() {
           }
         />
         {overview.open.length === 0 ? (
-          <EmptyState icon={<ShoppingBag className="size-8" aria-hidden="true" />} title="No open orders" description="New ones appear here by themselves." />
+          <EmptyState icon={<ShoppingBag className="size-8" aria-hidden="true" />} title="No open orders" description="Orders you add show up here until they are collected." />
         ) : (
           <PickupTable orders={overview.open} showDate />
         )}

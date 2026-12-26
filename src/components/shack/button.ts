@@ -1,9 +1,9 @@
 import { cn } from "@/lib/utils";
 
 const TONES = {
-  hot: "bg-glow text-night hover:bg-white",
+  hot: "bg-glow text-night hover:bg-silver-50 hover:text-ink-950",
   dark: "bg-night text-glow hover:bg-night-2",
-  glass: "glass-btn text-white",
+  glass: "glass-btn text-silver-50",
   whatsapp: "bg-whatsapp text-night hover:brightness-110",
 } as const;
 

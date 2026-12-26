@@ -26,6 +26,16 @@ export async function reserveSlot(date: string, time: number): Promise<boolean> 
   }
 }
 
+/** Counts a staff order towards its pickup time without a limit: staff decide what the kitchen can take. */
+export async function occupySlot(date: string, time: number): Promise<void> {
+  await connectToDatabase();
+  const add = () => PickupSlotModel.updateOne({ _id: slotKey(date, time) }, { $inc: { orders: 1 }, $setOnInsert: { date, time } }, { upsert: true });
+  await add().catch((error: unknown) => {
+    if (!isDuplicateKeyError(error)) throw error; // two first orders at once: the counter exists now
+    return add();
+  });
+}
+
 export async function releaseSlot(date: string, time: number): Promise<void> {
   await connectToDatabase();
   await PickupSlotModel.updateOne({ _id: slotKey(date, time), orders: { $gt: 0 } }, { $inc: { orders: -1 } });

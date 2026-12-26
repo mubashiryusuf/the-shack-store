@@ -5,7 +5,7 @@ import { useState } from "react";
 import { BUSINESS } from "@/content/business";
 import { formatPrice } from "@/lib/utils";
 import { formatDay, formatPickup, formatTime } from "@/modules/pickups/pickup.rules";
-import { PICKUP_STATUS_LABELS, PICKUP_TRANSITIONS, type PickupDTO, type PickupStatus } from "@/modules/pickups/pickup.types";
+import { PICKUP_SOURCE_LABELS, PICKUP_STATUS_LABELS, PICKUP_TRANSITIONS, type PickupDTO, type PickupStatus } from "@/modules/pickups/pickup.types";
 import { apiClient } from "@/services/api-client";
 import { ConfirmDialog } from "./confirm-dialog";
 import { useToast } from "./toast";
@@ -20,6 +20,7 @@ const FINAL: PickupStatus[] = ["cancelled", "no_show"];
 
 /** Customers aren't messaged automatically, so staff get a ready-written WhatsApp message. */
 function customerMessage(p: PickupDTO): string | null {
+  if (!p.phone) return null;
   const text =
     p.status === "ready"
       ? `Hi ${p.name}, your order ${p.reference} is ready to collect from ${BUSINESS.name}, ${BUSINESS.address}. The total is ${formatPrice(p.total)}.`
@@ -87,10 +88,16 @@ export function PickupTable({ orders, showDate = false }: { orders: PickupDTO[];
                 <Td className="text-right font-semibold whitespace-nowrap text-neutral-900 tabular-nums">{formatPrice(p.total)}</Td>
                 <Td>
                   <span className="block font-medium text-neutral-900">{p.name}</span>
-                  <a href={`tel:${p.phone}`} className="text-neutral-600 underline-offset-2 hover:underline">
-                    {p.phone}
-                  </a>
+                  {p.phone ? (
+                    <a href={`tel:${p.phone}`} className="text-neutral-600 underline-offset-2 hover:underline">
+                      {p.phone}
+                    </a>
+                  ) : null}
                   <span className="block text-xs text-neutral-600">{p.reference}</span>
+                  <span className="block text-xs text-neutral-600">
+                    {PICKUP_SOURCE_LABELS[p.source]}
+                    {p.createdBy ? `, added by ${p.createdBy}` : ""}
+                  </span>
                 </Td>
                 <Td>
                   <Badge tone={TONES[p.status]}>{PICKUP_STATUS_LABELS[p.status]}</Badge>

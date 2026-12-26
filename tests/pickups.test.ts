@@ -10,15 +10,26 @@ import { AdminUserModel } from "@/modules/admin/admin.model";
 import { PickupModel, PickupSlotModel } from "@/modules/pickups/pickup.model";
 import { staffOrderEmail } from "@/modules/pickups/pickup.notifications";
 import { PICKUP_RULES, addDays, formatPickup, formatTime, isPickable, kitchenNow, pickupDates, restaurantNow, slotsForDate } from "@/modules/pickups/pickup.rules";
-import { cancelOwnPickup, createPickup, getPickupDays, getPickupsOverview, listPickups, lookupPickup, setPickupStatus } from "@/modules/pickups/pickup.service";
+import { cancelOwnPickup, createPickup, createStaffPickup, getPickupDays, getPickupsOverview, listPickups, lookupPickup, setPickupStatus } from "@/modules/pickups/pickup.service";
 import { normalizePhone } from "@/modules/pickups/pickup.validation";
+import { whatsappOrderMessage } from "@/components/order/whatsapp-order";
+import { searchDishes } from "@/components/order/search-dishes";
 import { ProductModel } from "@/modules/products/product.model";
 import { POST as orderPOST } from "@/app/api/v1/pickups/route";
 import { GET as slotsGET } from "@/app/api/v1/pickups/slots/route";
 import { POST as lookupPOST } from "@/app/api/v1/pickups/lookup/route";
-import { GET as adminGET } from "@/app/api/v1/admin/pickups/route";
+import { GET as adminGET, POST as adminPOST } from "@/app/api/v1/admin/pickups/route";
 import { PATCH as adminPATCH } from "@/app/api/v1/admin/pickups/[id]/route";
 import { POST as loginPOST } from "@/app/api/v1/auth/login/route";
+
+/** Ordering on the website is switched off for now; these tests keep it working for when it returns. */
+const flags = vi.hoisted(() => ({ websiteOrders: true }));
+vi.mock("@/content/business", async (original) => ({
+  ...(await original<typeof import("@/content/business")>()),
+  get WEBSITE_ORDERS() {
+    return flags.websiteOrders;
+  },
+}));
 
 /** Saturday 26 December 2026, 5:00 PM in Lahore. */
 const NOW = new Date("2026-12-26T12:00:00Z");
@@ -235,6 +246,63 @@ describe("staff", () => {
   });
 });
 
+describe("orders staff add", () => {
+  const staff = (over: Record<string, unknown> = {}) => ({ key: randomUUID(), items: [{ id: burger, qty: 2 }, { id: fries, qty: 1 }], total: 2030, source: "counter", ...over });
+
+  it("takes a walk-in with no name or phone, for now, and counts it as a sale", async () => {
+    const { record } = await createStaffPickup(staff(), "Owner", NOW);
+    expect(record).toMatchObject({ date: TODAY, time: 17 * 60, name: "Walk-in customer", phone: "", source: "counter", createdBy: "Owner", total: 2030, status: "received" });
+    expect(await getPickupsOverview(NOW)).toMatchObject({ waiting: 1, ordersToday: 1, salesToday: 2030 });
+  });
+
+  it("can fill a busy time, takes its place there and gives it back when cancelled", async () => {
+    for (let i = 0; i < PICKUP_RULES.ordersPerSlot; i++) await createPickup(input(), NOW);
+    const { record } = await createStaffPickup(staff({ source: "whatsapp", phone: "0300 1234567", slot: { date: TODAY, time: SEVEN } }), "Owner", NOW);
+    expect(record.phone).toBe("03001234567");
+    expect(await ordersAt(SEVEN)).toBe(PICKUP_RULES.ordersPerSlot + 1);
+    await setPickupStatus(record.id, { status: "cancelled" });
+    expect(await ordersAt(SEVEN)).toBe(PICKUP_RULES.ordersPerSlot);
+  });
+
+  it("allows bigger orders than the website, prices them itself and adds one for a double click", async () => {
+    const same = staff({ items: [{ id: burger, qty: 60 }], total: 53400 });
+    const both = await Promise.all([createStaffPickup(same, "Owner", NOW), createStaffPickup(same, "Owner", NOW)]);
+    expect(both[0].record.reference).toBe(both[1].record.reference);
+    expect(await PickupModel.countDocuments()).toBe(1);
+    expect(await failure(createStaffPickup(staff({ total: 1 }), "Owner", NOW))).toMatchObject({ code: "CONFLICT" });
+  });
+
+  it.each([
+    ["the website as source", { source: "website" }],
+    ["a time the kitchen is closed", { slot: { date: TODAY, time: 9 * 60 } }],
+    ["a bad phone", { phone: "123" }],
+    ["no dishes", { items: [], total: 0 }],
+  ])("refuses %s", async (_label, over) => {
+    expect(await failure(createStaffPickup(staff(over), "Owner", NOW))).toMatchObject({ code: "VALIDATION_ERROR" });
+    expect(await PickupModel.countDocuments()).toBe(0);
+  });
+});
+
+describe("search and WhatsApp message", () => {
+  const dish = (name: string, over = {}) => ({ name, description: "", section: "burgers", options: [] as { sku: string; name: string; price: number; soldOut: boolean }[], ...over });
+  const all = [dish("Kids Masti", { description: "Chicken patty burger or 4 nuggets" }), dish("Shami Burger"), dish("Zinger Burger"), dish("Zinger Combo", { section: "deals" }), dish("Tikka Pizza", { section: "regular-pizza", options: [{ sku: "S", name: "Small", price: 1, soldOut: false }] })];
+  const names = (q: string) => searchDishes(all, q).map((d) => d.name);
+
+  it("finds dishes by name, section, description and size, best first", () => {
+    expect(names("zing")).toEqual(["Zinger Burger", "Zinger Combo"]);
+    expect(names("BURGER zinger")).toEqual(["Zinger Burger"]);
+    expect(names("small pizza")).toEqual(["Tikka Pizza"]);
+    expect(names("nugget")).toEqual(["Kids Masti"]);
+    expect(names("ham")).toEqual([]);
+    expect(names("  ")).toEqual([]);
+  });
+
+  it("writes out every dish with quantity and price, and the total", () => {
+    const text = whatsappOrderMessage({ items: [{ name: "Zinger Burger", price: 400, qty: 2 }, { name: "Fish and Chips", price: 1100, qty: 1 }], total: 1900, slot: { date: TODAY, time: SEVEN }, name: "Ayesha", notes: "No onion" });
+    expect(text.replace(/\u00a0/g, " ").split("\n")).toEqual(["Hi The Shack, I'd like to order:", "", "2 x Zinger Burger (Rs 400 each): Rs 800", "1 x Fish and Chips: Rs 1,100", "", "Items: 3", "*Total: Rs 1,900*", "", "Collect: Saturday 26 December, 7:00 PM", "Name: Ayesha", "Note: No onion"]);
+  });
+});
+
 describe("orders API", () => {
   const HEADERS = { "content-type": "application/json", origin: "http://localhost:3000", host: "localhost:3000" };
   const post = (path: string, body: unknown, method = "POST", extra = {}) =>
@@ -260,8 +328,24 @@ describe("orders API", () => {
     const cookie = (login.headers.get("set-cookie") ?? "").split(";")[0];
     expect((await adminPATCH(post(`/admin/pickups/${id}`, { status: "preparing" }, "PATCH", { cookie }), params)).status).toBe(200);
 
+    const own = { key: randomUUID(), items: [{ id: burger, qty: 1 }], total: 890, source: "phone" };
+    expect((await adminPOST(post("/admin/pickups", own))).status).toBe(401);
+    const added = await adminPOST(post("/admin/pickups", own, "POST", { cookie }));
+    expect(added.status).toBe(201);
+    expect((await added.json()).data).toMatchObject({ source: "phone", createdBy: "Owner" });
+
     const found = await lookupPOST(post("/pickups/lookup", { reference: data.reference, phone: "03001234567" }));
     expect((await found.json()).data.status).toBe("preparing");
+  });
+
+  it("refuses website orders while they are switched off", async () => {
+    flags.websiteOrders = false;
+    try {
+      expect((await orderPOST(post("/pickups", input({ date: tomorrow() })))).status).toBe(403);
+      expect(await PickupModel.countDocuments()).toBe(0);
+    } finally {
+      flags.websiteOrders = true;
+    }
   });
 
   it("still takes the order when the alert email fails", async () => {

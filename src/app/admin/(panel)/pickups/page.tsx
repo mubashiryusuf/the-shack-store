@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ShoppingBag } from "lucide-react";
+import { Plus, ShoppingBag } from "lucide-react";
+import { WEBSITE_ORDERS } from "@/content/business";
 import { formatPrice } from "@/lib/utils";
 import { listPickups } from "@/modules/pickups/pickup.service";
 import { PICKUP_RULES, addDays, formatDay, isCalendarDate, kitchenNow } from "@/modules/pickups/pickup.rules";
@@ -26,22 +27,28 @@ export default async function PickupsPage({ searchParams }: { searchParams: Prom
       <LiveRefresh />
       <PageHeader
         title="Orders"
-        description={`${date ? formatDay(date) : "Today and later"}: ${formatPrice(total)}. New orders appear here by themselves. Each pickup time takes ${PICKUP_RULES.ordersPerSlot} orders.`}
+        description={`${date ? formatDay(date) : "Today and later"}: ${formatPrice(total)}. ${WEBSITE_ORDERS ? `New orders appear here by themselves. Each pickup time takes ${PICKUP_RULES.ordersPerSlot} orders.` : "Customers order on WhatsApp. Add each order here to keep track of it."}`}
         actions={
-          date ? (
-            <>
-              <Link href={`/admin/pickups?date=${addDays(date, -1)}`} className={buttonClass("outline")}>
-                Day before
+          <>
+            {date ? (
+              <>
+                <Link href={`/admin/pickups?date=${addDays(date, -1)}`} className={buttonClass("outline")}>
+                  Day before
+                </Link>
+                <Link href={`/admin/pickups?date=${addDays(date, 1)}`} className={buttonClass("outline")}>
+                  Day after
+                </Link>
+              </>
+            ) : (
+              <Link href={`/admin/pickups?date=${today}`} className={buttonClass("outline")}>
+                Today only
               </Link>
-              <Link href={`/admin/pickups?date=${addDays(date, 1)}`} className={buttonClass("outline")}>
-                Day after
-              </Link>
-            </>
-          ) : (
-            <Link href={`/admin/pickups?date=${today}`} className={buttonClass("outline")}>
-              Today only
+            )}
+            <Link href="/admin/pickups/new" className={buttonClass()}>
+              <Plus className="size-4" aria-hidden="true" />
+              New order
             </Link>
-          )
+          </>
         }
       />
       <Card className="overflow-hidden">
@@ -69,7 +76,7 @@ export default async function PickupsPage({ searchParams }: { searchParams: Prom
           ) : null}
         </form>
         {orders.length === 0 ? (
-          <EmptyState icon={<ShoppingBag className="size-8" aria-hidden="true" />} title="No orders here" description="Orders from the website show up as soon as customers place them." />
+          <EmptyState icon={<ShoppingBag className="size-8" aria-hidden="true" />} title="No orders here" description={WEBSITE_ORDERS ? "Orders from the website show up as soon as customers place them." : "Add an order you took at the counter, on WhatsApp or by phone."} />
         ) : (
           <PickupTable orders={orders} showDate={!date} />
         )}

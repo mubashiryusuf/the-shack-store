@@ -12,7 +12,7 @@ export interface StackedDeal {
   cut: FoodPhoto | null;
 }
 
-const TONES = ["bg-plum text-white", "bg-ember text-white", "bg-flame text-night", "bg-glow text-night"];
+const TONES = ["bg-plum text-white [--focus:#fff]", "bg-ember text-white [--focus:#fff]", "bg-flame text-night [--focus:#0e0720]", "bg-glow text-night [--focus:#0e0720]"];
 
 /** Deals as a deck: each card sticks and the next one slides over it while it sinks back (shack.css). */
 export function DealStack({ deals }: { deals: StackedDeal[] }) {

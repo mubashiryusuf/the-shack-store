@@ -9,7 +9,7 @@ export function ErrorContent({ error, retry }: { error: unknown; retry: () => vo
   return (
     <section className="flex flex-1 items-center justify-center px-6 pt-36 pb-24 text-center">
       <div>
-        <h1 className="display text-4xl text-white sm:text-6xl">This page didn&apos;t load</h1>
+        <h1 className="display text-4xl text-silver-50 sm:text-6xl">This page didn&apos;t load</h1>
         <p className="mx-auto mt-5 max-w-md text-lg">
           Try again in a moment. To order right now, call{" "}
           <a href={TEL_HREF} className="font-semibold underline underline-offset-4">

@@ -92,7 +92,7 @@ export function DishDial({ dishes }: { dishes: DialDish[] }) {
   const dish = dishes[active] ?? dishes[0];
   return (
     <div ref={track} className="relative" style={{ height: `${(1 + (n - 1) * STEP) * 100}svh` }}>
-      <div data-dish className="dial-stage sticky top-0 isolate h-svh min-h-[36rem] overflow-hidden text-white">
+      <div data-dish className="dial-stage sticky top-0 isolate h-svh min-h-[36rem] overflow-hidden text-silver-50">
         <div ref={heat} className="absolute inset-0 -z-10">
           <HeatField cx={0.5} cy={0.2} heat={1.05} />
         </div>
@@ -142,7 +142,7 @@ export function DishDial({ dishes }: { dishes: DialDish[] }) {
                 aria-current={i === active ? "true" : undefined}
                 className={cn("flex min-h-[min(2.75rem,5.2svh)] items-center gap-3 text-left text-lg transition-[opacity,translate] duration-300", i === active ? "translate-x-1 font-bold" : "font-medium opacity-80 hover:opacity-100")}
               >
-                <span aria-hidden="true" className={cn("h-1 rounded-full bg-white transition-[width] duration-300", i === active ? "w-9" : "w-3")} />
+                <span aria-hidden="true" className={cn("h-1 rounded-full bg-silver-50 transition-[width] duration-300", i === active ? "w-9" : "w-3")} />
                 {d.name}
               </button>
             </li>
