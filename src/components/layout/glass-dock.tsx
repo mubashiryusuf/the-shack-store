@@ -4,13 +4,15 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { House, MapPin, ReceiptText, ShoppingBag, UtensilsCrossed, type LucideIcon } from "lucide-react";
+import { WEBSITE_ORDERS } from "@/content/business";
 import { cn } from "@/lib/utils";
 import { countItems, useBasket } from "@/components/order/basket";
 
 const LINKS: { href: string; label: string; icon: LucideIcon }[] = [
   { href: "/", label: "Home", icon: House },
   { href: "/menu", label: "Menu", icon: UtensilsCrossed },
-  { href: "/my-order", label: "My order", icon: ReceiptText },
+  // WhatsApp orders are followed in the chat. The page stays up for orders placed earlier.
+  ...(WEBSITE_ORDERS ? [{ href: "/my-order", label: "My order", icon: ReceiptText }] : []),
   { href: "/contact", label: "Find us", icon: MapPin },
 ];
 
@@ -69,7 +71,7 @@ export function GlassDock() {
             </li>
           ))}
         </ul>
-        <Link href="/order" data-basket aria-current={pathname === "/order" ? "page" : undefined} className={cn("dock-item press relative rounded-full bg-glow text-night hover:bg-white")}>
+        <Link href="/order" data-basket aria-current={pathname === "/order" ? "page" : undefined} className={cn("dock-item press relative rounded-full bg-glow text-night hover:bg-silver-50 hover:text-ink-950")}>
           <ShoppingBag className="size-5.5 shrink-0" aria-hidden="true" strokeWidth={2.1} />
           <span className="dock-label">Order</span>
           {count > 0 ? (

@@ -22,6 +22,9 @@ export const PICKUP_RULES = {
   maxEach: 20,
   /** In one order. Bigger ones are arranged on WhatsApp. */
   maxItems: 40,
+  /** The same two limits for orders staff add in the admin. */
+  staffMaxEach: 200,
+  staffMaxItems: 500,
 } as const;
 
 const DAY_MS = 86_400_000;

@@ -14,7 +14,7 @@ export function BrandMark({ className, draw = false }: { className?: string; dra
         <path pathLength="1" d="M488 132C430 90 372 70 305 70 172 70 66 172 66 296 66 412 152 500 270 497L314 497 226 638 390 638 434 574" />
         <path pathLength="1" d="M488 490 748 86C662 80 606 124 562 190L484 318 534 322 466 432" />
       </g>
-      <g stroke="#fff" strokeWidth="26">
+      <g stroke="currentColor" strokeWidth="26">
         <path pathLength="1" d="M168 228 236 362C258 402 306 412 344 396 398 374 420 318 398 264L336 146" />
         <path pathLength="1" d="M236 218 296 352" />
         <path pathLength="1" d="M294 194 358 326" />
@@ -28,15 +28,15 @@ export function BrandMark({ className, draw = false }: { className?: string; dra
 /** Mark, name and slogan as on the shop sign. A logo uploaded in Admin → Settings replaces it. */
 export function Logo({ storeName, logoUrl, large = false, className }: { storeName: string; logoUrl?: string; large?: boolean; className?: string }) {
   return (
-    <Link href="/" className={cn("inline-flex items-center", large ? "gap-3 sm:gap-4" : "gap-3", className)} aria-label={`${storeName}, home`}>
+    <Link href="/" className={cn("inline-flex items-center", large ? "gap-3 sm:gap-4" : "gap-2 sm:gap-3", className)} aria-label={`${storeName}, home`}>
       {logoUrl ? (
         <Image src={logoUrl} alt="" width={160} height={56} className={cn("w-auto object-contain", large ? "h-24" : "h-14")} />
       ) : (
         <>
-          <BrandMark draw className={cn("w-auto [filter:drop-shadow(0_0_10px_rgb(255_138_28/0.55))]", large ? "h-[clamp(4.25rem,21vw,6rem)]" : "h-14")} />
+          <BrandMark draw className={cn("w-auto [filter:drop-shadow(0_0_10px_rgb(255_138_28/0.55))]", large ? "h-[clamp(4.25rem,21vw,6rem)]" : "h-11 sm:h-14")} />
           <span className="flex flex-col">
-            <span className={cn("display display-sign whitespace-nowrap uppercase", large ? "text-[clamp(2.5rem,13.5vw,3.75rem)]" : "text-4xl")}>{storeName}</span>
-            <span className={cn("mt-1 font-semibold whitespace-nowrap text-glow", large ? "text-base" : "text-xs")}>{BUSINESS.tagline}</span>
+            <span className={cn("display display-sign whitespace-nowrap uppercase", large ? "text-[clamp(2.5rem,13.5vw,3.75rem)]" : "text-3xl sm:text-4xl")}>{storeName}</span>
+            <span className={cn("mt-1 font-semibold whitespace-nowrap text-gold-300", large ? "text-base" : "text-xs max-sm:hidden")}>{BUSINESS.tagline}</span>
           </span>
         </>
       )}

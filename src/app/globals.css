@@ -5,7 +5,7 @@
  *
  * The storefront is a thermal image: night (cold) → plum → ember → flame → glow (hot).
  * The ink / silver / gold scales are aliases for the shared UI kit: ink = surfaces,
- * silver = text, gold = glow. The storefront is always dark (see .theme-store); the
+ * silver = text, gold = glow. The storefront is dark unless switched (see .theme-store); the
  * admin has its own light and dark, and uses chilli / cheese / char.
  */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
@@ -368,8 +368,13 @@
     overflow-wrap: break-word;
   }
 
-  /* Storefront surface. Applied by the (store) layout. */
-  .theme-store {
+  /*
+   * Storefront surface, applied by the (store) layout. Dark is the default; the visitor's
+   * choice sits in data-theme. A section inside a light page can stay dark with
+   * data-theme="dark" (the footer's neon sign, full-bleed photos).
+   */
+  .theme-store,
+  .theme-store [data-theme="dark"] {
     color-scheme: dark;
     --ink-950: #0e0720;
     --ink-900: #170c30;
@@ -390,9 +395,35 @@
     --gold-500: #ffb021;
     --blush: #29164f;
     --danger: #ff9c8c;
+    --focus: #fff;
     --color-char: #ffffff;
-    background-color: var(--ink-950);
     color: var(--silver-200);
+  }
+  /* The same heat by daylight: cream paper, night-purple text, burnt orange for accents. */
+  .theme-store[data-theme="light"] {
+    color-scheme: light;
+    --ink-950: #fffaf1;
+    --ink-900: #ffffff;
+    --ink-850: #fff0da;
+    --ink-800: #ffe5c2;
+    --ink-700: #f3d3a6;
+    --ink-600: #a07a52;
+    --ink-500: #8a6544;
+    --silver-50: #1a0e36;
+    --silver-100: #241642;
+    --silver-200: #3a2b57;
+    --silver-300: #463766;
+    --silver-400: #56476f;
+    --silver-500: #63557c;
+    --silver-600: #6f618a;
+    --gold-300: #a83c06;
+    --blush: #ffe5c2;
+    --danger: #b42318;
+    --focus: #1a0e36;
+    --color-char: #1a0e36;
+  }
+  .theme-store {
+    background-color: var(--ink-950);
   }
 
   .theme-store ::selection {

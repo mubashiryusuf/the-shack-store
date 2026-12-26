@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
-import { BUSINESS, FREE_DELIVERY } from "@/content/business";
+import { BUSINESS, FREE_DELIVERY, WEBSITE_ORDERS } from "@/content/business";
 import { pageMetadata } from "@/lib/seo";
 import { PageHeader } from "@/components/ui/page-header";
 import { Container } from "@/components/ui/container";
 import { toOrderDish } from "@/components/order/dish";
 import { MenuBoard } from "@/components/menu/menu-board";
+import { JsonLd, menuJsonLd } from "@/components/business/json-ld";
 import { loadMenu } from "../_lib/queries";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Menu",
-  description: "Burgers, pizza, shawarmas, wings, wraps, pasta and family deals from The Shack, Park View City, Lahore. Prices and online ordering.",
+  title: "Menu and Prices: Burgers, Pizza, Shawarma, Deals",
+  description: "The full menu with prices: zinger and smash burgers, pizza, shawarma, wings, wraps, pasta and family deals in Park View City, Lahore. Order on WhatsApp.",
   path: "/menu",
 });
 
@@ -21,7 +22,7 @@ export default async function MenuPage() {
         title="Menu"
         description={
           <>
-            Add what you want, then choose when to collect it. You pay at the counter.
+            {WEBSITE_ORDERS ? "Add what you want, then choose when to collect it." : "Add what you want, then send it to us on WhatsApp."} You pay at the counter.
             <span className="mt-2 block">
               {FREE_DELIVERY}: <span className="whitespace-nowrap">{BUSINESS.phone}</span>.
             </span>
@@ -29,6 +30,8 @@ export default async function MenuPage() {
         }
       />
       {sections.length > 0 ? (
+        <>
+        <JsonLd data={menuJsonLd(sections)} />
         <MenuBoard
           sections={sections.map((s) => ({
             slug: s.slug,
@@ -37,6 +40,7 @@ export default async function MenuPage() {
             dishes: s.dishes.map(toOrderDish),
           }))}
         />
+        </>
       ) : (
         <Container className="py-20 text-lg">
           The menu isn&apos;t online yet. Call {BUSINESS.phone} and we&apos;ll tell you what&apos;s cooking.

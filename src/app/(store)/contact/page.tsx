@@ -9,8 +9,8 @@ import { WhatsAppIcon } from "@/components/business/whatsapp-icon";
 import { btn } from "@/components/shack/button";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Find us",
-  description: `The Shack is at ${BUSINESS.address}, ${BUSINESS.city}. Collect your takeaway here. Directions, opening hours and phone number.`,
+  title: "Find Us in Park View City, Lahore",
+  description: `The Shack is at ${BUSINESS.address}, ${BUSINESS.city}. Directions, opening hours, phone and WhatsApp for burgers, pizza and shawarma.`,
   path: "/contact",
 });
 
@@ -22,7 +22,7 @@ export default function ContactPage() {
       <Container className="grid gap-12 py-14 sm:py-20 lg:grid-cols-[1fr_1.5fr]">
         <div className="grid content-start gap-10 text-lg">
           <section>
-            <h2 className="text-2xl font-extrabold text-white">Opening hours</h2>
+            <h2 className="text-2xl font-extrabold text-silver-50">Opening hours</h2>
             {HOURS_DISPLAY.map((h) => (
               <p key={h.days} className="mt-2">
                 {h.days}, {h.hours}
@@ -32,7 +32,7 @@ export default function ContactPage() {
             <OpenStatusBadge className="mt-4" />
           </section>
           <section>
-            <h2 className="text-2xl font-extrabold text-white">Talk to us</h2>
+            <h2 className="text-2xl font-extrabold text-silver-50">Talk to us</h2>
             <div className="mt-4 flex flex-wrap gap-4">
               <a href={TEL_HREF} className={btn("hot", "h-12 px-5")}>
                 Call {BUSINESS.phone}
@@ -45,10 +45,10 @@ export default function ContactPage() {
             </div>
           </section>
           <section>
-            <h2 className="text-2xl font-extrabold text-white">Big order?</h2>
+            <h2 className="text-2xl font-extrabold text-silver-50">Big order?</h2>
             <p className="mt-2 max-w-[42ch]">
-              You can order up to {PICKUP_RULES.maxItems} items online. For more,{" "}
-              <a href={whatsappLink(LARGE_ORDER_ENQUIRY)} target="_blank" rel="noopener noreferrer" className="font-semibold text-white underline underline-offset-4">
+              The order page takes up to {PICKUP_RULES.maxItems} items. For more,{" "}
+              <a href={whatsappLink(LARGE_ORDER_ENQUIRY)} target="_blank" rel="noopener noreferrer" className="font-semibold text-silver-50 underline underline-offset-4">
                 ask us on WhatsApp<span className="sr-only"> (opens in a new tab)</span>
               </a>
               .

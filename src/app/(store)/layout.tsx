@@ -1,8 +1,11 @@
+import type { Viewport } from "next";
+import { cookies } from "next/headers";
+import { STORE_THEME_COOKIE, THEME_BAR, parseStoreTheme } from "@/lib/store-theme";
 import { HideOnRoutes } from "@/components/layout/hide-on-routes";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { GlassDock } from "@/components/layout/glass-dock";
-import { JsonLd, restaurantJsonLd } from "@/components/business/json-ld";
+import { JsonLd, restaurantJsonLd, websiteJsonLd } from "@/components/business/json-ld";
 import { WhatsAppTracking } from "@/components/business/whatsapp-tracking";
 import { AnalyticsScripts } from "@/components/business/analytics-scripts";
 import { MotionRoot } from "@/components/motion/motion-root";
@@ -11,16 +14,22 @@ import "./shack.css";
 
 export const dynamic = "force-dynamic";
 
+const readTheme = async () => parseStoreTheme((await cookies()).get(STORE_THEME_COOKIE)?.value);
+
+export async function generateViewport(): Promise<Viewport> {
+  return { themeColor: THEME_BAR[await readTheme()] };
+}
+
 export default async function StoreLayout({ children }: { children: React.ReactNode }) {
-  const [settings, sections] = await Promise.all([loadChromeSettings(), loadMenuSections()]);
+  const [settings, sections, theme] = await Promise.all([loadChromeSettings(), loadMenuSections(), readTheme()]);
   return (
-    <div id="top" className="theme-store flex min-h-dvh flex-1 flex-col font-sans">
+    <div id="top" data-theme={theme} className="theme-store flex min-h-dvh flex-1 flex-col font-sans">
       <a href="#main" className="sr-only z-50 rounded-lg bg-white px-4 py-2 font-semibold text-night focus:not-sr-only focus:fixed focus:top-4 focus:left-4">
         Skip to content
       </a>
       {/* The hidden checkout page has its own slim header. */}
       <HideOnRoutes routes={["/checkout"]}>
-        <SiteHeader settings={settings} />
+        <SiteHeader settings={settings} theme={theme} />
       </HideOnRoutes>
       <main id="main" className="flex flex-1 flex-col">
         {children}
@@ -34,6 +43,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
       <WhatsAppTracking />
       <AnalyticsScripts gaId={settings.gaMeasurementId} pixelId={settings.metaPixelId} />
       <MotionRoot />
+      <JsonLd data={websiteJsonLd()} />
       <JsonLd data={restaurantJsonLd([settings.instagramUrl, settings.facebookUrl, settings.tiktokUrl])} />
     </div>
   );

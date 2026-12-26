@@ -113,6 +113,8 @@ Public
 - `POST /newsletter` `{ email }` → `{ subscribed: true }` — rate limited 5/10min/IP
 - `GET  /health` → `{ status: "ok", database: "connected" | "error" }`
 
+- `POST /pickups` → 403 FORBIDDEN while `WEBSITE_ORDERS` is false (customers order on WhatsApp)
+
 Auth
 - `POST /auth/login` `{ email, password }` → `AdminUserDTO`, sets HTTP-only cookie — rate limited 10/15min/IP
 - `POST /auth/logout` → `{ loggedOut: true }` clears cookie + revokes sessions
@@ -122,6 +124,8 @@ Auth
 Admin (all require session; 401 otherwise)
 - `GET|POST /admin/products`, `GET|PATCH|DELETE /admin/products/:id`, `PATCH /admin/products/:id/status`
 - `GET|POST /admin/categories`, `GET|PATCH|DELETE /admin/categories/:id`
+- `POST /admin/pickups`: an order added by staff (`staffPickupSchema`), `source` counter, whatsapp or phone
+- Routes that change the menu or settings call `refreshStore("menu" | "settings")` (`src/lib/store-cache.ts`) after saving
 - `GET /admin/orders`, `GET /admin/orders/:id`, `PATCH /admin/orders/:id/status` `{orderStatus, note?}`,
   `PATCH /admin/orders/:id/payment` `{paymentStatus}`, `PATCH /admin/orders/:id/note` `{adminNote}`, `POST /admin/orders/:id/cancel` `{note?}`
 - `GET /admin/customers`

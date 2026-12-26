@@ -22,6 +22,13 @@
     letter-spacing: -0.015em;
     line-height: 0.86;
   }
+  /* "to order": narrower than "Smashed" but open enough to read at a glance. */
+  .hero-order {
+    font-stretch: 78%;
+    letter-spacing: 0.012em;
+    word-spacing: 0.12em;
+    line-height: 0.9;
+  }
   .display-sign {
     font-stretch: 62%;
     letter-spacing: 0;
@@ -96,7 +103,7 @@
   gap: 0.25rem;
   padding: 0.375rem;
   border-radius: 9999px;
-  color: #fff;
+  color: var(--silver-50);
   pointer-events: auto;
 }
 .dock-list {
@@ -157,9 +164,62 @@
   }
 }
 
+/* The same glass, thinner, for the header's icons and phone number. */
+.glass-pill {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.06)), rgb(14 7 32 / 0.4);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  backdrop-filter: blur(16px) saturate(180%);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.28),
+    inset 0 1px 0 rgb(255 255 255 / 0.5),
+    0 8px 24px -10px rgb(0 0 0 / 0.6);
+}
+.hi-fill,
+.hi-disc {
+  fill: var(--color-glow);
+  fill-opacity: 0.3;
+}
+.hi-disc {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+[data-shows="sun"] > g > .hi-disc {
+  fill-opacity: 1;
+  stroke: var(--color-glow);
+  transform: scale(0.5);
+}
+[data-shows="moon"] > .hi-rays {
+  opacity: 0;
+  transform: rotate(-60deg) scale(0.4);
+}
+.hi-rays,
+.hi-star,
+.hi-lens {
+  transform-origin: 12px 12px;
+}
+.hi-star {
+  transform-origin: 18.4px 5.8px;
+}
+[data-shows="sun"] > .hi-star {
+  opacity: 0;
+  transform: scale(0);
+}
+[data-shows="sun"] .hi-bite {
+  transform: translate(9px, -9px);
+}
+@media (hover: hover) {
+  .hi-button:hover {
+    background: rgb(255 176 33 / 0.24);
+  }
+  .qty-bin:hover {
+    background: #c81e2b;
+    color: #fff;
+  }
+}
+
 /* Solid, so dishes never show through behind the section names. */
 .menu-tabs {
-  background: linear-gradient(var(--color-night) 82%, transparent);
+  background: linear-gradient(var(--ink-950) 82%, transparent);
 }
 
 .glass-btn {
@@ -205,7 +265,7 @@
   border-radius: 1rem;
   background: var(--ink-850);
   box-shadow: inset 0 0 0 1.5px var(--ink-600);
-  color: #fff;
+  color: var(--silver-50);
   transition:
     background-color 160ms,
     box-shadow 160ms,
@@ -231,7 +291,7 @@
   text-decoration: line-through;
 }
 .pick > input:focus-visible + span {
-  outline: 3px solid #fff;
+  outline: 3px solid var(--focus, #fff);
   outline-offset: 3px;
 }
 
@@ -332,10 +392,130 @@
   }
 }
 
+/* ─── Light mode ────────────────────────────────────────────── */
+
+/* Only what the colour tokens in globals.css can't say. */
+.theme-store[data-theme="light"] {
+  .heat-fallback {
+    background: radial-gradient(75% 85% at var(--cx) var(--cy), #ff9a3d 0%, #ffb021 24%, #ffcf73 48%, #ffe9c2 74%, #fffaf1 100%);
+  }
+  .heat-text {
+    background: linear-gradient(180deg, #ffb021 0%, #f5521f 45%, #b81f5c 88%);
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+  .slogan-line {
+    -webkit-text-stroke-color: var(--color-flame);
+  }
+  .crystal {
+    /* Clear glass: enough white for dark labels to stay readable over dark photos. */
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.12) 48%, rgb(255 255 255 / 0.34)), rgb(255 255 255 / 0.36);
+    -webkit-backdrop-filter: blur(22px) saturate(150%);
+    backdrop-filter: blur(22px) saturate(150%);
+    box-shadow:
+      inset 0 1px 1px #fff,
+      inset 0 10px 18px -12px rgb(255 255 255 / 0.95),
+      inset 0 -10px 16px -12px rgb(255 255 255 / 0.9),
+      0 1px 2px rgb(60 26 0 / 0.14),
+      0 20px 44px -14px rgb(80 35 0 / 0.38);
+  }
+  .crystal::after {
+    background: linear-gradient(135deg, #fff, rgb(255 255 255 / 0.35) 30%, rgb(120 80 40 / 0.16) 58%, #fff);
+  }
+  .dock-list::before {
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.85), rgb(255 255 255 / 0.4));
+    box-shadow:
+      inset 0 1px 0 #fff,
+      inset 0 0 0 1px rgb(255 255 255 / 0.7),
+      inset 0 -8px 12px -8px rgb(255 176 33 / 0.55),
+      0 6px 14px -6px rgb(80 35 0 / 0.35);
+  }
+  .glass-pill {
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.28)), rgb(255 255 255 / 0.2);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.85),
+      inset 0 -8px 12px -10px rgb(255 176 33 / 0.5),
+      0 1px 2px rgb(60 26 0 / 0.16),
+      0 10px 26px -12px rgb(80 35 0 / 0.4);
+  }
+  .hi-fill,
+  [data-shows="moon"] .hi-disc {
+    fill-opacity: 0.75;
+  }
+  /* The menu's section bar is navigation too, so it is the same glass. */
+  .menu-tabs {
+    background: linear-gradient(180deg, rgb(255 250 241 / 0.82), rgb(255 250 241 / 0.6));
+    -webkit-backdrop-filter: blur(20px) saturate(190%);
+    backdrop-filter: blur(20px) saturate(190%);
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.9), 0 10px 24px -18px rgb(80 35 0 / 0.5);
+  }
+  .hero-burger,
+  .dial-dish img {
+    filter: drop-shadow(0 2.25rem 1.8rem rgb(110 45 0 / 0.38));
+  }
+  .map-frame iframe {
+    filter: none;
+  }
+}
+/* Not the ones inside a section that stays dark. */
+.theme-store[data-theme="light"] .glass-btn:not([data-theme="dark"] *) {
+  background: rgb(255 255 255 / 0.6);
+  box-shadow: inset 0 0 0 1.5px rgb(26 14 54 / 0.5);
+}
+@media (hover: hover) {
+  .theme-store[data-theme="light"] .glass-btn:not([data-theme="dark"] *):hover {
+    background: #fff;
+    box-shadow: inset 0 0 0 1.5px #1a0e36;
+  }
+}
+
+/* The switch: new colours open as a circle from the button (theme-toggle.tsx). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* ─── Menu search ───────────────────────────────────────────── */
+
+.dish-search {
+  width: min(44rem, 100vw - 1.5rem);
+  max-width: none;
+  max-height: none;
+  margin: max(1rem, env(safe-area-inset-top)) auto auto;
+  padding: 0;
+  overflow: visible;
+  background: transparent;
+  color: var(--silver-200);
+}
+.dish-search::backdrop {
+  background: rgb(14 7 32 / 0.6);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.search-field {
+  display: flex;
+  align-items: center;
+  border-radius: 2rem;
+  background: var(--ink-900);
+  box-shadow: inset 0 0 0 2px var(--color-glow);
+}
+.search-panel {
+  max-height: min(34rem, calc(100dvh - 7rem));
+  margin-top: 0.625rem;
+  padding: 0.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ink-600) transparent;
+  border-radius: 1.75rem;
+  background: var(--ink-900);
+}
+
 /* ─── Slogan and sign ───────────────────────────────────────── */
 
 .slogan-line {
-  color: var(--color-night);
+  color: var(--ink-950);
   -webkit-text-stroke: 2px var(--color-glow);
   paint-order: stroke fill;
 }
@@ -434,6 +614,38 @@
   .qty-bump {
     animation: qty-bump 0.28s var(--ease-luxe);
   }
+  .hi-disc,
+  .hi-bite,
+  .hi-rays,
+  .hi-star,
+  .hi-lens,
+  .hi-glint {
+    transition:
+      transform 0.5s var(--ease-luxe),
+      opacity 0.3s,
+      fill-opacity 0.3s;
+  }
+  @media (hover: hover) {
+    .hi-button:hover .hi-lens {
+      transform: rotate(-12deg) scale(1.08);
+    }
+    .hi-button:hover [data-shows="sun"] > .hi-rays {
+      transform: rotate(45deg);
+    }
+    .hi-button:hover [data-shows="moon"] > .hi-star {
+      transform: rotate(90deg) scale(1.2);
+    }
+  }
+  /* The round icon opens leftwards into the field, then the panel drops down. */
+  .dish-search[open] .search-field {
+    animation: search-open 0.38s var(--ease-luxe) both;
+  }
+  .dish-search[open] .search-panel {
+    animation: search-panel 0.3s var(--ease-luxe) 0.12s both;
+  }
+  .dish-search[open]::backdrop {
+    animation: search-fade 0.25s both;
+  }
   .ticket-print {
     animation: ticket-print 0.9s var(--ease-luxe) both;
   }
@@ -501,6 +713,25 @@
 @keyframes qty-bump {
   40% {
     scale: 1.35;
+  }
+}
+@keyframes search-open {
+  from {
+    clip-path: inset(0 0 0 calc(100% - 3.75rem) round 2rem);
+  }
+  to {
+    clip-path: inset(0 round 2rem);
+  }
+}
+@keyframes search-panel {
+  from {
+    opacity: 0;
+    transform: translateY(-0.75rem);
+  }
+}
+@keyframes search-fade {
+  from {
+    opacity: 0;
   }
 }
 @keyframes ticket-print {

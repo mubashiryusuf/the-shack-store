@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowUp, Bike, Clock3, MapPin, MessageCircle, Phone } from "lucide-react";
 import type { SiteSettingsDTO } from "@/modules/settings/settings.types";
-import { BUSINESS, FREE_DELIVERY, GENERAL_ENQUIRY, HOURS_DISPLAY, TEL_HREF, mapLinks, whatsappLink } from "@/content/business";
+import { BUSINESS, FREE_DELIVERY, GENERAL_ENQUIRY, HOURS_DISPLAY, TEL_HREF, WEBSITE_ORDERS, mapLinks, whatsappLink } from "@/content/business";
 import { Container } from "@/components/ui/container";
 import { Logo } from "./logo";
 
@@ -20,14 +20,14 @@ export function SiteFooter({ settings, sections }: { settings: SiteSettingsDTO; 
   const half = Math.ceil(sections.length / 2);
 
   return (
-    <footer className="relative isolate overflow-hidden bg-night text-white">
+    <footer data-theme="dark" className="relative isolate overflow-hidden bg-night text-white">
       <div aria-hidden="true" className="absolute -bottom-60 left-1/2 -z-10 h-[34rem] w-[90rem] max-w-[160vw] -translate-x-1/2 bg-[radial-gradient(closest-side,rgb(184_31_92/0.5),rgb(65_16_86/0.35)_55%,transparent)]" />
       <div aria-hidden="true" className="footer-edge" data-loop />
 
       <Container className="grid gap-12 pt-20 lg:grid-cols-12 lg:gap-8">
         <div className="lg:col-span-4">
           <Logo storeName={settings.storeName} logoUrl={settings.logoUrl} large />
-          <p className="mt-6 max-w-[36ch] text-lg leading-relaxed">Burgers, pizza, shawarmas and family deals. Order online and collect it hot, or call us for free home delivery.</p>
+          <p className="mt-6 max-w-[36ch] text-lg leading-relaxed">Burgers, pizza, shawarmas and family deals. Order {WEBSITE_ORDERS ? "online" : "on WhatsApp"} and collect it hot, or call us for free home delivery.</p>
           {social.length > 0 ? (
             <ul className="mt-6 flex flex-wrap gap-3">
               {social.map((s) => (
@@ -51,7 +51,7 @@ export function SiteFooter({ settings, sections }: { settings: SiteSettingsDTO; 
                   <ul key={i}>
                     {list.map((s) => (
                       <li key={s.slug}>
-                        <Link href={`/menu#${s.slug}`} className={linkCls}>
+                        <Link href={`/menu/${s.slug}`} className={linkCls}>
                           {s.name}
                         </Link>
                       </li>
@@ -66,7 +66,7 @@ export function SiteFooter({ settings, sections }: { settings: SiteSettingsDTO; 
             <ul>
               {[
                 ["/order", "Place an order"],
-                ["/my-order", "Follow my order"],
+                ...(WEBSITE_ORDERS ? [["/my-order", "Follow my order"]] : []),
                 ["/contact", "Find us"],
                 ["/terms", "Terms"],
                 ["/privacy", "Privacy"],

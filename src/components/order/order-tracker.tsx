@@ -113,7 +113,7 @@ export function OrderTracker() {
   return (
     <div className="grid gap-14 lg:grid-cols-2 lg:gap-20">
       <div>
-        <h2 aria-live="polite" className="display text-[clamp(2.5rem,6vw,4.75rem)] text-white">
+        <h2 aria-live="polite" className="display text-[clamp(2.5rem,6vw,4.75rem)] text-silver-50">
           {PICKUP_STATUS_LABELS[order.status]}
         </h2>
         <p className="mt-4 text-lg leading-relaxed">
@@ -133,7 +133,7 @@ export function OrderTracker() {
                 <span aria-hidden="true" className={cn("relative grid size-9 shrink-0 place-items-center rounded-full", i <= at ? "bg-glow text-night" : "bg-ink-800", i === at && open && "status-live")}>
                   {i <= at ? <Check className="size-5" strokeWidth={3} /> : null}
                 </span>
-                <span className={cn("text-xl", i <= at ? "font-bold text-white" : "text-silver-400")}>{PICKUP_STATUS_LABELS[s]}</span>
+                <span className={cn("text-xl", i <= at ? "font-bold text-silver-50" : "text-silver-400")}>{PICKUP_STATUS_LABELS[s]}</span>
               </li>
             ))}
           </ol>
@@ -141,7 +141,7 @@ export function OrderTracker() {
         <div className="mt-10 flex flex-wrap gap-4">
           {asking && order.canCancel ? (
             <div>
-              <p className="text-lg font-bold text-white">Cancel this order? This can&apos;t be undone.</p>
+              <p className="text-lg font-bold text-silver-50">Cancel this order? This can&apos;t be undone.</p>
               <div className="mt-4 flex flex-wrap gap-4">
                 <button type="button" disabled={busy} onClick={() => void run("cancel", found.own)} className={btn("hot", "h-13 px-7")}>
                   {busy ? "Cancelling…" : "Cancel order"}

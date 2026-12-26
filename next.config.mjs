@@ -35,6 +35,9 @@ const nextConfig = {
   images: {
     // Product/category images are admin-supplied URLs (CDN, Cloudinary, etc.).
     remotePatterns,
+    // Resized photos are kept for a month, so they aren't made again for later visitors.
+    // Give a changed photo a new file name.
+    minimumCacheTTL: 60 * 60 * 24 * 31,
   },
   turbopack: {
     rules: {
@@ -45,7 +48,10 @@ const nextConfig = {
     },
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      { source: "/food/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },
+    ];
   },
   // Takeaway orders have their own pages (/menu, /order, /my-order), so the shop engine's
   // cart, checkout and account pages are switched off. Remove a line here to bring a page back.
