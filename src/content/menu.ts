@@ -167,5 +167,5 @@ export const MENU: MenuSection[] = [
   ]),
 ];
 
-/** Deals on the homepage, in this order. */
+/** Deals on the homepage until others are chosen in Admin → Homepage. */
 export const HOME_DEALS = ["zinger-combo", "buddy-combo", "arabian-crunch-box", "burger-bonanza"];

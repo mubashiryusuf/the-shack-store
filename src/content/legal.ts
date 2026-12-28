@@ -77,8 +77,8 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
     id: "on-your-phone",
     title: "What stays in your browser",
     points: [WEBSITE_ORDERS
-        ? "The dishes you have picked, and the number and phone of your latest order so the My order page can show it. Clearing your browser data removes them."
-        : "The dishes you have picked, and whether you chose light or dark mode. Clearing your browser data removes them."],
+        ? "The items you have picked, and the number and phone of your latest order so the My order page can show it. Clearing your browser data removes them."
+        : "The items you have picked, and whether you chose light or dark mode. Clearing your browser data removes them."],
   },
   {
     id: "how-we-use-it",

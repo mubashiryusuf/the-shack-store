@@ -2,6 +2,7 @@ import { siteUrl } from "@/lib/env";
 import { escapeHtml as esc, sendMail } from "@/lib/mailer";
 import { formatDateTime, formatPrice } from "@/lib/utils";
 import { BUSINESS, whatsappLink } from "@/content/business";
+import { DEFAULT_STORE_INFO } from "@/content/store-info"; // TODO: read Admin → Settings before ONLINE_CHECKOUT is switched on again
 import { itemLine, orderWhatsAppMessage, planSummary } from "./order.messages";
 import { PAYMENT_METHOD_LABELS, type OrderDTO } from "./order.types";
 
@@ -64,7 +65,7 @@ function itemsText(order: OrderDTO): string {
 }
 
 export function customerOrderEmail(order: OrderDTO) {
-  const confirmHref = whatsappLink(orderWhatsAppMessage(order));
+  const confirmHref = whatsappLink(DEFAULT_STORE_INFO, orderWhatsAppMessage(order));
   const trackHref = `${siteUrl()}/track-order?order=${encodeURIComponent(order.orderNumber)}`;
   const firstName = order.customerName.split(" ")[0] || order.customerName;
   const html = layout(

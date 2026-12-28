@@ -776,3 +776,25 @@
     transform: translateY(3rem) scale(0.96);
   }
 }
+
+/* ─── Phones: the same glass dock, edge to edge with a margin ── */
+
+@media (width < 48rem) {
+  /* Shorter phones get a smaller burger, so "Start your order" stays above the dock. */
+  .hero-lift {
+    width: clamp(48vw, (100svh - 34rem) * 1.38, 94vw);
+  }
+  .dock {
+    padding-inline: 1rem;
+  }
+  .dock-bar {
+    width: 100%;
+  }
+  .dock-list,
+  .dock-list > li {
+    flex: 1 1 0;
+  }
+  .dock-bar > .dock-item {
+    flex: 0 0 5.5rem;
+  }
+}

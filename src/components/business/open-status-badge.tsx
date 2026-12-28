@@ -2,21 +2,23 @@
 
 import { useEffect, useState } from "react";
 import { getOpenStatus, type OpenStatus } from "@/content/business";
+import { useStoreInfo } from "./store-info-provider";
 import { cn } from "@/lib/utils";
 
 /**
- * Live "Open now / Closed now" badge (Asia/Karachi hours). Rendered after mount
+ * Live "Open now / Closed now" badge (hours from Admin → Settings, Asia/Karachi). Rendered after mount
  * so server and client never disagree, and refreshed every minute.
  */
 export function OpenStatusBadge({ className, showDetail = true }: { className?: string; showDetail?: boolean }) {
+  const { hours } = useStoreInfo();
   const [status, setStatus] = useState<OpenStatus | null>(null);
 
   useEffect(() => {
-    const update = () => setStatus(getOpenStatus());
+    const update = () => setStatus(getOpenStatus(new Date(), hours));
     update();
     const t = window.setInterval(update, 60_000);
     return () => window.clearInterval(t);
-  }, []);
+  }, [hours]);
 
   return (
     <span

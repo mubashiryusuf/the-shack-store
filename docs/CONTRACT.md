@@ -124,7 +124,11 @@ Auth
 Admin (all require session; 401 otherwise)
 - `GET|POST /admin/products`, `GET|PATCH|DELETE /admin/products/:id`, `PATCH /admin/products/:id/status`
 - `GET|POST /admin/categories`, `GET|PATCH|DELETE /admin/categories/:id`
-- `POST /admin/pickups`: an order added by staff (`staffPickupSchema`), `source` counter, whatsapp or phone
+- `POST /admin/pickups`: an order added by staff (`staffPickupSchema`), `source` counter, whatsapp or phone; `type` takeaway or delivery, optional discount or promo code, optional payment
+- `POST /admin/pickups/:id/payment`: takes or corrects a payment
+- `GET|POST /admin/stock`, `PATCH|DELETE /admin/stock/:id`, `GET|POST /admin/stock/:id/moves`, `DELETE /admin/stock/moves/:id` (undo a purchase), `PUT /admin/recipes` `{keys, lines}`
+- `POST /admin/expenses`, `DELETE /admin/expenses/:id`, `PUT /admin/closing` `{date, opening}`, `POST /admin/closing` `{date, counted, note}`
+- `POST /admin/promos`, `PATCH|DELETE /admin/promos/:id`, `GET /admin/reports/export?from&to` (CSV)
 - Routes that change the menu or settings call `refreshStore("menu" | "settings")` (`src/lib/store-cache.ts`) after saving
 - `GET /admin/orders`, `GET /admin/orders/:id`, `PATCH /admin/orders/:id/status` `{orderStatus, note?}`,
   `PATCH /admin/orders/:id/payment` `{paymentStatus}`, `PATCH /admin/orders/:id/note` `{adminNote}`, `POST /admin/orders/:id/cancel` `{note?}`

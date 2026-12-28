@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Check, MessageCircle } from "lucide-react";
-import { BUSINESS, TEL_HREF, whatsappLink } from "@/content/business";
+import { BUSINESS, whatsappLink } from "@/content/business";
+import { useStoreInfo } from "@/components/business/store-info-provider";
 import { cn } from "@/lib/utils";
 import { formatPickup } from "@/modules/pickups/pickup.rules";
 import { OPEN_STATUSES, PICKUP_STATUS_LABELS, type PickupConfirmationDTO, type PickupStatus } from "@/modules/pickups/pickup.types";
@@ -17,6 +18,7 @@ const STEPS: PickupStatus[] = ["received", "preparing", "ready", "collected"];
 
 export function OrderTracker() {
   const [reference, setReference] = useState("");
+  const info = useStoreInfo();
   const [phone, setPhone] = useState("");
   /** Kept with the phone that found it, so editing the form later can't cancel something else. */
   const [found, setFound] = useState<{ order: PickupConfirmationDTO; own: LastOrder } | null>(null);
@@ -118,7 +120,7 @@ export function OrderTracker() {
         </h2>
         <p className="mt-4 text-lg leading-relaxed">
           {order.status === "ready"
-            ? `Your food is at the counter: ${BUSINESS.address}.`
+            ? `Your food is at the counter: ${info.address}.`
             : open
               ? `Collect it ${formatPickup(order.date, order.time)}. This page updates by itself.`
               : order.status === "collected"
@@ -154,8 +156,8 @@ export function OrderTracker() {
           ) : (
             <>
               {open ? (
-                <a href={TEL_HREF} className={btn("hot", "h-13 px-7")}>
-                  Call {BUSINESS.phone}
+                <a href={info.telHref} className={btn("hot", "h-13 px-7")}>
+                  Call {info.phone}
                 </a>
               ) : (
                 <Link href="/menu" className={btn("hot", "h-13 px-7")}>
@@ -163,7 +165,7 @@ export function OrderTracker() {
                 </Link>
               )}
               {open ? (
-                <a href={whatsappLink(`Hi ${BUSINESS.name}, about my order ${order.reference} for ${formatPickup(order.date, order.time)}, name ${order.name}:`)} target="_blank" rel="noopener noreferrer" data-wa="track" className={btn("whatsapp", "h-13 px-7")}>
+                <a href={whatsappLink(info, `Hi ${BUSINESS.name}, about my order ${order.reference} for ${formatPickup(order.date, order.time)}, name ${order.name}:`)} target="_blank" rel="noopener noreferrer" data-wa="track" className={btn("whatsapp", "h-13 px-7")}>
                   <MessageCircle className="size-5" aria-hidden="true" />
                   WhatsApp us
                   <span className="sr-only"> about this order (opens in a new tab)</span>

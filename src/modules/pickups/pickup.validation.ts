@@ -1,7 +1,8 @@
 import { z } from "zod";
 import { objectIdSchema, safeText } from "@/lib/validations";
 import { PICKUP_RULES, isCalendarDate } from "./pickup.rules";
-import { PICKUP_SOURCES, PICKUP_STATUSES } from "./pickup.types";
+import { discountSchema, promoCodeSchema } from "@/modules/promos/promo.validation";
+import { ORDER_TYPES, PAY_METHODS, PICKUP_SOURCES, PICKUP_STATUSES } from "./pickup.types";
 
 /** Pakistani mobile or landline, stored as digits: 0311 6666926, +92 311…, 0092 311… → 03116666926. */
 export function normalizePhone(input: string): string {
@@ -23,7 +24,7 @@ const itemsSchema = (maxEach: number, maxItems: number, tooMany: string) =>
     .array(z.object({ id: objectIdSchema, option: z.string().trim().toUpperCase().max(60).optional(), qty: z.number().int().min(1).max(maxEach) }))
     .min(1, "Add something from the menu first")
     .max(maxItems)
-    .refine((items) => new Set(items.map((i) => `${i.id}:${i.option ?? ""}`)).size === items.length, "The same dish is listed twice")
+    .refine((items) => new Set(items.map((i) => `${i.id}:${i.option ?? ""}`)).size === items.length, "The same item is listed twice")
     .refine((items) => items.reduce((n, i) => n + i.qty, 0) <= maxItems, tooMany);
 
 export const pickupCreateSchema = z.object({
@@ -40,11 +41,18 @@ export const pickupCreateSchema = z.object({
 });
 export type PickupCreateInput = z.input<typeof pickupCreateSchema>;
 
-/** An order staff add themselves. Bigger than online ones, name and phone optional. */
+export const paymentSchema = z.object({
+  method: z.enum(PAY_METHODS, "Choose how they paid"),
+  /** Cash handed over. Left out = the exact amount. */
+  received: z.number("Enter the cash as a number").int().min(0).max(100_000_000).nullish(),
+});
+export type PaymentInput = z.input<typeof paymentSchema>;
+
+/** An order staff add themselves. Bigger than online ones; a takeaway needs no name or phone. */
 export const staffPickupSchema = z.object({
   key: z.uuid(),
   items: itemsSchema(PICKUP_RULES.staffMaxEach, PICKUP_RULES.staffMaxItems, `One order can have up to ${PICKUP_RULES.staffMaxItems} items`),
-  /** What the form showed; refused if the menu has changed since. */
+  /** What the form showed, after the discount; refused if the menu has changed since. */
   total: z.number().int().min(0),
   source: z.enum(PICKUP_SOURCES).exclude(["website"]),
   /** Left out = now, for someone at the counter. */
@@ -52,6 +60,17 @@ export const staffPickupSchema = z.object({
   name: safeText(80).optional().default(""),
   phone: z.literal("").or(phoneSchema).optional().default(""),
   notes: safeText(300).optional().default(""),
+  type: z.enum(ORDER_TYPES).optional().default("takeaway"),
+  address: safeText(300).optional().default(""),
+  /** Off the whole bill. Either this or a promo code. */
+  discount: discountSchema.nullish(),
+  promoCode: promoCodeSchema.nullish(),
+  /** Left out = they pay later. */
+  payment: paymentSchema.nullish(),
+}).superRefine((o, ctx) => {
+  if (o.type === "delivery" && !o.phone) ctx.addIssue({ code: "custom", path: ["phone"], message: "Enter a phone number for the delivery" });
+  if (o.type === "delivery" && o.address.length < 5) ctx.addIssue({ code: "custom", path: ["address"], message: "Enter the delivery address" });
+  if (o.discount && o.promoCode) ctx.addIssue({ code: "custom", path: ["discount"], message: "Use a discount or a promo code, not both" });
 });
 export type StaffPickupInput = z.input<typeof staffPickupSchema>;
 
@@ -63,6 +82,8 @@ export const pickupLookupSchema = z.object({
 export const pickupListSchema = z.object({
   date: z.string().refine(isCalendarDate).optional().catch(undefined),
   status: z.enum(PICKUP_STATUSES).optional().catch(undefined),
+  /** "1" = orders still to be paid, from any day. */
+  unpaid: z.literal("1").optional().catch(undefined),
 });
 
 export const pickupStatusSchema = z.object({ status: z.enum(PICKUP_STATUSES) });

@@ -24,6 +24,7 @@ import { checkoutCustomerSchema } from "@/modules/orders/order.validation";
 import type { CheckoutPaymentMethod, OrderConfirmationDTO, PaymentPlan, PlanQuote } from "@/modules/orders/order.types";
 import type { PaymentAccount } from "@/modules/settings/settings.types";
 import { apiClient, ApiClientError } from "@/services/api-client";
+import { useStoreInfo } from "@/components/business/store-info-provider";
 import { whatsappLink } from "@/content/business";
 import { Button, buttonClasses } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -834,11 +835,12 @@ function StepActions({ sticky = false, children }: { sticky?: boolean; children:
 }
 
 function NoAccountsNotice({ className }: { className?: string }) {
+  const info = useStoreInfo();
   return (
     <div role="alert" className={cn("rounded-2xl border border-danger/50 p-5 text-sm text-silver-200", className)}>
       <p>Online payment details are being updated. Please place your order on WhatsApp and we will share our account details there.</p>
       <a
-        href={whatsappLink("Hi The Shack, I'd like to place an order and pay in advance. Please share your account details.")}
+        href={whatsappLink(info, "Hi The Shack, I'd like to place an order and pay in advance. Please share your account details.")}
         target="_blank"
         rel="noopener noreferrer"
         className={buttonClasses({ variant: "outline", size: "sm", className: "mt-4" })}

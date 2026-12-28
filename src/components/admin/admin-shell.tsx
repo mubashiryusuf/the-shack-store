@@ -5,8 +5,11 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import {
+  Boxes,
+  ChartColumn,
   ExternalLink,
   FolderTree,
+  House,
   LayoutDashboard,
   LogOut,
   Moon,
@@ -16,7 +19,9 @@ import {
   Settings,
   ShoppingBag,
   Star,
+  Store,
   Users,
+  Wallet,
   UtensilsCrossed,
   X,
 } from "lucide-react";
@@ -29,9 +34,14 @@ import { ToastProvider } from "./toast";
 
 const NAV = [
   { href: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/admin/pos", label: "Point of sale", icon: Store },
   { href: "/admin/pickups", label: "Orders", icon: ShoppingBag },
+  { href: "/admin/stock", label: "Stock", icon: Boxes },
+  { href: "/admin/cash", label: "Cash and expenses", icon: Wallet },
+  { href: "/admin/reports", label: "Reports", icon: ChartColumn },
   { href: "/admin/products", label: "Menu items", icon: UtensilsCrossed },
   { href: "/admin/categories", label: "Menu sections", icon: FolderTree },
+  { href: "/admin/homepage", label: "Homepage", icon: House },
   // Hidden with the online checkout; the pages still exist.
   ...(ONLINE_CHECKOUT
     ? [

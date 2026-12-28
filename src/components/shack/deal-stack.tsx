@@ -47,6 +47,10 @@ function DealCard({ dish, cut, index }: StackedDeal & { index: number }) {
           <div className="relative max-lg:order-first max-lg:mb-6 max-lg:h-48 sm:max-lg:h-64">
             <Image src={cut.src} alt="" width={cut.width} height={cut.height} sizes="(min-width: 1024px) 44vw, 90vw" className="deal-photo size-full object-contain lg:absolute lg:inset-0" />
           </div>
+        ) : dish.image ? (
+          <div className="relative overflow-hidden rounded-[2rem] max-lg:order-first max-lg:mb-6 max-lg:h-56 sm:max-lg:h-72">
+            <Image src={dish.image} alt="" fill sizes="(min-width: 1024px) 44vw, 90vw" className="object-cover" />
+          </div>
         ) : null}
       </article>
     </li>

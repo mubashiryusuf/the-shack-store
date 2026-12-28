@@ -1053,3 +1053,85 @@
   --ui-dur-fast: 160ms;
   --ui-ease-snap: cubic-bezier(0.2, 0, 0, 1);
 }
+
+/* ── The 80mm bill (components/admin/bill.tsx) ────────────────────────────
+   Kept off screen until it prints; then it is the only thing on the page. */
+.bill-sheet {
+  position: fixed;
+  top: 0;
+  left: -200vw;
+  width: 80mm;
+  padding: 3mm 4mm;
+  background: #fff;
+  color: #000;
+  font: 12px/1.45 ui-sans-serif, system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+.bill-sheet h1 {
+  font-size: 22px;
+  font-weight: 800;
+  text-align: center;
+}
+.bill-sheet hr {
+  margin: 2mm 0;
+  border: 0;
+  border-top: 1px dashed #000;
+}
+.bill-center {
+  text-align: center;
+}
+.bill-strong {
+  font-weight: 700;
+}
+.bill-number {
+  margin-top: 2mm;
+  font-size: 24px;
+  font-weight: 800;
+  text-align: center;
+}
+.bill-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 3mm;
+}
+.bill-row > :last-child {
+  flex-shrink: 0;
+  max-width: 60%;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.bill-total {
+  font-size: 18px;
+  font-weight: 800;
+}
+@media print {
+  body:has(> .bill-sheet) {
+    min-height: 0;
+    background: #fff;
+  }
+  body:has(> .bill-sheet) > :not(.bill-sheet) {
+    display: none !important;
+  }
+  .bill-sheet {
+    position: static;
+  }
+}
+
+/* Point of sale: a tapped dish answers at once. */
+.pos-count {
+  animation: pos-count 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes pos-count {
+  from {
+    transform: scale(0.5);
+  }
+}
+.pos-bar {
+  transform-origin: bottom;
+  animation: pos-bar 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes pos-bar {
+  from {
+    transform: scaleY(0);
+  }
+}

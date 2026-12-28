@@ -5,11 +5,12 @@ import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { ArrowDown, ArrowUp, Plus, Trash2, TriangleAlert } from "lucide-react";
 import type { SiteSettingsDTO } from "@/modules/settings/settings.types";
 import { settingsUpdateSchema } from "@/modules/settings/settings.validation";
-import { ONLINE_CHECKOUT } from "@/content/business";
+import { BUSINESS, HOME_TITLE, ONLINE_CHECKOUT } from "@/content/business";
 import { apiClient } from "@/services/api-client";
 import { formatPrice } from "@/lib/utils";
 import { ImagePreview } from "./image-preview";
 import { ImageUploadButton } from "./image-upload-button";
+import { OpeningHoursField, fromHoursRows, toHoursRows } from "./opening-hours-field";
 import { useToast } from "./toast";
 import { Button, Card, CardBody, CardHeader, Checkbox, Field, Input, Textarea, describedBy } from "./ui";
 import { useApiErrorHandler, zodIssuesToErrors, type FieldErrors } from "./use-api-error";
@@ -32,6 +33,8 @@ type TextKey =
   | "facebookUrl"
   | "tiktokUrl"
   | "storeAddress"
+  | "locationNote"
+  | "mapPosition"
   | "taxLabel"
   | "announcementText"
   | "heroImageUrl"
@@ -48,7 +51,10 @@ type TextKey =
   | "jazzcashNumber"
   | "jazzcashQrUrl"
   | "gaMeasurementId"
-  | "metaPixelId";
+  | "metaPixelId"
+  | "seoTitle"
+  | "seoDescription"
+  | "googleVerification";
 
 /** Basis points → percent string without float noise (1750 → "17.5"). */
 function bpsToPercent(bps: number) {
@@ -73,6 +79,8 @@ export function SettingsForm({ settings }: { settings: SiteSettingsDTO }) {
     facebookUrl: settings.facebookUrl,
     tiktokUrl: settings.tiktokUrl,
     storeAddress: settings.storeAddress,
+    locationNote: settings.locationNote,
+    mapPosition: settings.mapPosition,
     taxLabel: settings.taxLabel,
     announcementText: settings.announcementText,
     heroImageUrl: settings.heroImageUrl,
@@ -90,7 +98,12 @@ export function SettingsForm({ settings }: { settings: SiteSettingsDTO }) {
     jazzcashQrUrl: settings.jazzcashQrUrl,
     gaMeasurementId: settings.gaMeasurementId,
     metaPixelId: settings.metaPixelId,
+    seoTitle: settings.seoTitle,
+    seoDescription: settings.seoDescription,
+    googleVerification: settings.googleVerification,
   });
+  const [hours, setHours] = useState(() => toHoursRows(settings.openingHours));
+  const [hoursConfirmed, setHoursConfirmed] = useState(settings.hoursConfirmed);
   const [bankEnabled, setBankEnabled] = useState(settings.bankEnabled);
   const [easypaisaEnabled, setEasypaisaEnabled] = useState(settings.easypaisaEnabled);
   const [jazzcashEnabled, setJazzcashEnabled] = useState(settings.jazzcashEnabled);
@@ -141,6 +154,8 @@ export function SettingsForm({ settings }: { settings: SiteSettingsDTO }) {
 
     const payload = {
       ...Object.fromEntries(Object.entries(text).map(([k, v]) => [k, v.trim()])),
+      openingHours: fromHoursRows(hours),
+      hoursConfirmed,
       currency: "PKR" as const,
       deliveryFee: fee,
       freeDeliveryThreshold: threshold,
@@ -250,28 +265,50 @@ export function SettingsForm({ settings }: { settings: SiteSettingsDTO }) {
         </CardBody>
       </Card>
 
-      {ONLINE_CHECKOUT ? (
-        <Card>
-          <CardHeader
-            title="Contact"
-            description="Shown to customers on the store, invoices and order confirmations. These must be the business's real, reachable contact details."
+      <Card>
+        <CardHeader title="Contact and address" description="Shown on the whole site, on printed bills and to Google." />
+        <CardBody className="grid gap-4 md:grid-cols-2">
+          <Field id="contactPhone" label="Phone" required error={errors.contactPhone} hint="Shown the way you write it here, e.g. +92 311 6666926.">
+            <Input type="tel" inputMode="tel" maxLength={30} aria-describedby={describedBy("contactPhone", errors.contactPhone, true)} {...t("contactPhone")} />
+          </Field>
+          <Field id="whatsappNumber" label="WhatsApp number" error={errors.whatsappNumber} hint="Orders from the website go to this number. Leave blank to use the phone number.">
+            <Input type="tel" inputMode="tel" maxLength={30} aria-describedby={describedBy("whatsappNumber", errors.whatsappNumber, true)} {...t("whatsappNumber")} />
+          </Field>
+          <Field id="storeAddress" label="Address" required error={errors.storeAddress} hint="With the area and city." className="md:col-span-2">
+            <Input maxLength={500} aria-describedby={describedBy("storeAddress", errors.storeAddress, true)} {...t("storeAddress")} />
+          </Field>
+          <Field id="locationNote" label="How to find it" error={errors.locationNote} hint="Optional, e.g. the building you are in.">
+            <Input maxLength={120} aria-describedby={describedBy("locationNote", errors.locationNote, true)} {...t("locationNote")} />
+          </Field>
+          <Field id="contactEmail" label="Email" error={errors.contactEmail} hint="Optional. Shown on the Terms and Privacy pages.">
+            <Input type="email" inputMode="email" maxLength={200} aria-describedby={describedBy("contactEmail", errors.contactEmail, true)} {...t("contactEmail")} />
+          </Field>
+          <Field
+            id="mapPosition"
+            label="Position on the map"
+            required
+            error={errors.mapPosition}
+            hint="Only change this if you move. In Google Maps on a computer, right-click your building, click the two numbers to copy them, and paste them here."
+            className="md:col-span-2"
+          >
+            <Input maxLength={2000} aria-describedby={describedBy("mapPosition", errors.mapPosition, true)} {...t("mapPosition")} />
+          </Field>
+        </CardBody>
+      </Card>
+
+      <Card>
+        <CardHeader title="Opening hours" description="Pickup times and the open or closed sign on the site follow these. Untick a day you are closed." />
+        <CardBody className="space-y-4">
+          <OpeningHoursField rows={hours} onChange={setHours} errors={errors} />
+          <Checkbox
+            id="hoursConfirmed"
+            label="These hours are correct"
+            description="Tells Google your hours, and takes “Hours can change, so call ahead” off the site."
+            checked={hoursConfirmed}
+            onChange={(e) => setHoursConfirmed(e.target.checked)}
           />
-          <CardBody className="grid gap-4 md:grid-cols-2">
-            <Field id="contactEmail" label="Contact email" error={errors.contactEmail}>
-              <Input type="email" inputMode="email" maxLength={200} {...t("contactEmail")} />
-            </Field>
-            <Field id="contactPhone" label="Contact phone" error={errors.contactPhone} hint="e.g. +92 300 1234567">
-              <Input type="tel" inputMode="tel" maxLength={30} aria-describedby={describedBy("contactPhone", errors.contactPhone, true)} {...t("contactPhone")} />
-            </Field>
-            <Field id="whatsappNumber" label="WhatsApp number" error={errors.whatsappNumber} hint="International format, used for the WhatsApp button.">
-              <Input type="tel" inputMode="tel" maxLength={30} aria-describedby={describedBy("whatsappNumber", errors.whatsappNumber, true)} {...t("whatsappNumber")} />
-            </Field>
-            <Field id="storeAddress" label="Business address" error={errors.storeAddress} className="md:col-span-2">
-              <Textarea rows={2} maxLength={500} {...t("storeAddress")} />
-            </Field>
-          </CardBody>
-        </Card>
-      ) : null}
+        </CardBody>
+      </Card>
 
       <Card>
         <CardHeader title="Social" description="Full profile URLs. Leave blank to hide a link." />
@@ -279,6 +316,21 @@ export function SettingsForm({ settings }: { settings: SiteSettingsDTO }) {
           {urlField("instagramUrl", "Instagram")}
           {urlField("facebookUrl", "Facebook")}
           {urlField("tiktokUrl", "TikTok")}
+        </CardBody>
+      </Card>
+
+      <Card>
+        <CardHeader title="Google search" description="How the homepage shows in Google. Each menu section has its own title and description in Menu sections." />
+        <CardBody className="space-y-4">
+          <Field id="seoTitle" label="Homepage title" error={errors.seoTitle} hint="About 60 letters fit. Leave blank for the built-in one." aside={<span className="text-xs text-neutral-500 tabular-nums">{text.seoTitle.length}/70</span>}>
+            <Input maxLength={70} placeholder={HOME_TITLE} aria-describedby={describedBy("seoTitle", errors.seoTitle, true)} {...t("seoTitle")} />
+          </Field>
+          <Field id="seoDescription" label="Homepage description" error={errors.seoDescription} hint="About 155 letters fit. Leave blank for the built-in one." aside={<span className="text-xs text-neutral-500 tabular-nums">{text.seoDescription.length}/170</span>}>
+            <Textarea rows={3} maxLength={170} placeholder={BUSINESS.description} aria-describedby={describedBy("seoDescription", errors.seoDescription, true)} {...t("seoDescription")} />
+          </Field>
+          <Field id="googleVerification" label="Google Search Console code" error={errors.googleVerification} hint="search.google.com/search-console → Add property → URL prefix → HTML tag. Paste the tag or only its code.">
+            <Input maxLength={300} autoComplete="off" spellCheck={false} aria-describedby={describedBy("googleVerification", errors.googleVerification, true)} {...t("googleVerification")} />
+          </Field>
         </CardBody>
       </Card>
 

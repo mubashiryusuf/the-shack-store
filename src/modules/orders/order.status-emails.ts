@@ -2,6 +2,7 @@ import { siteUrl } from "@/lib/env";
 import { escapeHtml as esc, sendMail } from "@/lib/mailer";
 import { formatPrice } from "@/lib/utils";
 import { BUSINESS, whatsappLink } from "@/content/business";
+import { DEFAULT_STORE_INFO } from "@/content/store-info"; // TODO: read Admin → Settings before ONLINE_CHECKOUT is switched on again
 import { getSettings } from "@/modules/settings/settings.service";
 import { paymentAccounts, type PaymentAccount } from "@/modules/settings/settings.types";
 import { adminOrderEmail, itemsTable, layout, row } from "./order.notifications";
@@ -36,7 +37,7 @@ function trackLine(order: OrderDTO): string {
 }
 
 function whatsappHelp(order: OrderDTO, message: string): string {
-  return whatsappLink(`Hi ${BUSINESS.name}, ${message} (order ${order.orderNumber})`);
+  return whatsappLink(DEFAULT_STORE_INFO, `Hi ${BUSINESS.name}, ${message} (order ${order.orderNumber})`);
 }
 
 // ─── Payment ────────────────────────────────────────────────────────────────

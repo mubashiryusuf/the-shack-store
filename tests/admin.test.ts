@@ -12,6 +12,7 @@ import {
 } from "@/modules/admin/admin.service";
 import { MAX_FAILED_LOGINS } from "@/modules/admin/admin.types";
 import { subscribe } from "@/modules/newsletter/newsletter.service";
+import { sectionSeo } from "@/content/section-seo";
 import { getSettings, updateSettings } from "@/modules/settings/settings.service";
 import { DEFAULT_SETTINGS } from "@/modules/settings/settings.types";
 import { GET as dashboardGET } from "@/app/api/v1/admin/dashboard/route";
@@ -193,5 +194,18 @@ describe("route handlers", () => {
     }
     expect(last?.status).toBe(429);
     expect(Number(last?.headers.get("retry-after"))).toBeGreaterThan(0);
+  });
+});
+
+describe("Google search settings", () => {
+  it("takes the whole Search Console tag, and refuses anything else", async () => {
+    const code = "abcDEF123_-abcDEF123_-abcDEF";
+    const saved = await updateSettings({ googleVerification: `<meta name="google-site-verification" content="${code}" />`, seoTitle: "Best burgers" });
+    expect(saved).toMatchObject({ googleVerification: code, seoTitle: "Best burgers" });
+    await expect(updateSettings({ googleVerification: "<script>alert(1)</script>" })).rejects.toMatchObject({ code: "VALIDATION_ERROR" });
+  });
+
+  it("uses a section's own wording before the built-in one", () => {
+    expect(sectionSeo({ slug: "burgers", name: "Burgers", seo: { title: "Mine", description: "" } })).toEqual({ title: "Mine", description: sectionSeo({ slug: "burgers", name: "Burgers" }).description });
   });
 });

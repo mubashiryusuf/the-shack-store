@@ -5,7 +5,7 @@ import { Container } from "@/components/ui/container";
 import { Logo } from "@/components/layout/logo";
 import { CheckoutView } from "@/components/checkout/checkout-view";
 import { getCurrentCustomer } from "@/lib/customer-session";
-import { BUSINESS, TEL_HREF } from "@/content/business";
+import { storeInfo } from "@/content/store-info";
 import { checkoutAccounts } from "@/modules/settings/settings.types";
 import { loadChromeSettings } from "../_lib/queries";
 
@@ -18,6 +18,7 @@ export const metadata: Metadata = {
 
 export default async function CheckoutPage() {
   const [settings, customer] = await Promise.all([loadChromeSettings(), getCurrentCustomer().catch(() => null)]);
+  const info = storeInfo(settings);
   const prefill = customer
     ? {
         name: customer.name,
@@ -61,8 +62,8 @@ export default async function CheckoutPage() {
         <Container className="flex flex-col items-center justify-between gap-3 py-6 text-xs text-silver-500 sm:flex-row">
           <p>
             Need help? Call or WhatsApp{" "}
-            <a href={TEL_HREF} className="text-silver-300 underline underline-offset-4 hover:text-silver-50">
-              {BUSINESS.phone}
+            <a href={info.telHref} className="text-silver-300 underline underline-offset-4 hover:text-silver-50">
+              {info.phone}
             </a>
           </p>
           <nav aria-label="Legal" className="flex gap-5">

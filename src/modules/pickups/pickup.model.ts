@@ -1,5 +1,5 @@
 import { Schema, model, models, type Model, type Types } from "mongoose";
-import { PICKUP_SOURCES, PICKUP_STATUSES, type PickupItem, type PickupSource, type PickupStatus } from "./pickup.types";
+import { ORDER_TYPES, PAY_METHODS, PICKUP_SOURCES, PICKUP_STATUSES, type OrderType, type PayMethod, type PickupItem, type PickupSource, type PickupStatus, type StockUse } from "./pickup.types";
 
 export interface PickupDoc {
   _id: Types.ObjectId;
@@ -16,6 +16,19 @@ export interface PickupDoc {
   status: PickupStatus;
   source: PickupSource;
   createdBy: string;
+  type: OrderType;
+  address: string;
+  subtotal: number;
+  discount: number;
+  discountLabel: string;
+  promoCode: string;
+  paid: boolean;
+  payMethod: PayMethod | "";
+  cashReceived: number | null;
+  /** Trading day the money came in, and the one it was given back on after a cancellation. */
+  paidDate: string;
+  refundDate: string;
+  stockUsed: StockUse[];
   createdAt: Date;
   updatedAt: Date;
 }
@@ -26,7 +39,14 @@ const itemSchema = new Schema<PickupItem>(
     name: { type: String, required: true },
     price: { type: Number, required: true, min: 0 },
     qty: { type: Number, required: true, min: 1 },
+    option: { type: String },
+    cost: { type: Number, default: null },
   },
+  { _id: false },
+);
+
+const stockUseSchema = new Schema<StockUse>(
+  { itemId: { type: String, required: true }, name: { type: String, required: true }, qty: { type: Number, required: true } },
   { _id: false },
 );
 
@@ -44,12 +64,27 @@ const pickupSchema = new Schema<PickupDoc>(
     status: { type: String, enum: PICKUP_STATUSES, default: "received" },
     source: { type: String, enum: PICKUP_SOURCES, default: "website" },
     createdBy: { type: String, default: "", maxlength: 80 },
+    type: { type: String, enum: ORDER_TYPES, default: "takeaway" },
+    address: { type: String, default: "", maxlength: 300 },
+    subtotal: { type: Number, min: 0 },
+    discount: { type: Number, default: 0, min: 0 },
+    discountLabel: { type: String, default: "", maxlength: 60 },
+    promoCode: { type: String, default: "", maxlength: 30 },
+    paid: { type: Boolean, default: false },
+    payMethod: { type: String, enum: ["", ...PAY_METHODS], default: "" },
+    cashReceived: { type: Number, default: null },
+    paidDate: { type: String, default: "" },
+    refundDate: { type: String, default: "" },
+    stockUsed: { type: [stockUseSchema], default: [] },
   },
   { timestamps: true, collection: "pickups" },
 );
 pickupSchema.index({ reference: 1 }, { unique: true });
 pickupSchema.index({ key: 1 }, { unique: true });
 pickupSchema.index({ date: 1, time: 1 });
+pickupSchema.index({ paidDate: 1 });
+pickupSchema.index({ refundDate: 1 });
+pickupSchema.index({ paid: 1, date: 1 });
 
 export const PickupModel: Model<PickupDoc> = (models.Pickup as Model<PickupDoc>) || model<PickupDoc>("Pickup", pickupSchema);
 

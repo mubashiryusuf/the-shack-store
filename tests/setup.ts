@@ -11,6 +11,9 @@ import { OrderModel } from "@/modules/orders/order.model";
 import { ProductModel } from "@/modules/products/product.model";
 import { SiteSettingsModel } from "@/modules/settings/settings.model";
 import { PickupModel, PickupSlotModel } from "@/modules/pickups/pickup.model";
+import { PromoModel } from "@/modules/promos/promo.model";
+import { ExpenseModel } from "@/modules/cash/cash.model";
+import { StockItemModel, StockMoveModel } from "@/modules/stock/stock.model";
 
 let server: MongoMemoryServer;
 
@@ -21,7 +24,7 @@ beforeAll(async () => {
   process.env.MONGODB_URI = server.getUri("the-shack-test");
   await connectToDatabase(process.env.MONGODB_URI);
   // Unique indexes are what make idempotency / SKU / slug guarantees hold.
-  for (const model of [AdminUserModel, CustomerAccountModel, CategoryModel, NewsletterSubscriberModel, OrderModel, ProductModel, SiteSettingsModel, PickupModel, PickupSlotModel]) {
+  for (const model of [AdminUserModel, CustomerAccountModel, CategoryModel, NewsletterSubscriberModel, OrderModel, ProductModel, SiteSettingsModel, PickupModel, PickupSlotModel, PromoModel, StockItemModel, StockMoveModel, ExpenseModel]) {
     await model.syncIndexes();
   }
 });

@@ -2,7 +2,7 @@ import { isDuplicateKeyError } from "@/lib/db-errors";
 import { connectToDatabase } from "@/lib/mongodb";
 import { PickupModel, PickupSlotModel, type PickupDoc } from "./pickup.model";
 import { PICKUP_RULES, slotKey } from "./pickup.rules";
-import type { PickupStatus } from "./pickup.types";
+import type { PayMethod, PickupStatus } from "./pickup.types";
 
 /** Orders already taken per slot, keyed like slotKey(). */
 export async function takenSlots(dates: string[]): Promise<Map<string, number>> {
@@ -61,12 +61,13 @@ export async function findPickupById(id: string): Promise<PickupDoc | null> {
   return PickupModel.findById(id).lean<PickupDoc>();
 }
 
-export async function findPickups(filter: { date?: string; fromDate?: string; status?: PickupStatus }, limit = 300): Promise<PickupDoc[]> {
+export async function findPickups(filter: { date?: string; fromDate?: string; status?: PickupStatus; unpaid?: boolean }, limit = 300): Promise<PickupDoc[]> {
   await connectToDatabase();
   const query: Record<string, unknown> = {};
+  if (filter.unpaid) Object.assign(query, { paid: false, status: { $nin: ["cancelled", "no_show"] } });
   if (filter.date) query.date = filter.date;
   else if (filter.fromDate) query.date = { $gte: filter.fromDate };
-  if (filter.status) query.status = filter.status;
+  if (filter.status && !filter.unpaid) query.status = filter.status;
   return PickupModel.find(query).sort({ date: 1, time: 1, createdAt: 1 }).limit(limit).lean<PickupDoc[]>();
 }
 
@@ -74,4 +75,36 @@ export async function findPickups(filter: { date?: string; fromDate?: string; st
 export async function movePickup(id: string, from: PickupStatus, to: PickupStatus): Promise<PickupDoc | null> {
   await connectToDatabase();
   return PickupModel.findOneAndUpdate({ _id: id, status: from }, { $set: { status: to } }, { returnDocument: "after" }).lean<PickupDoc>();
+}
+
+/** Records a payment on an order that is still a sale. An order already paid keeps the day its money came in. */
+export async function savePayment(id: string, payMethod: PayMethod, cashReceived: number | null, date: string): Promise<PickupDoc | null> {
+  await connectToDatabase();
+  const open = { _id: id, status: { $nin: ["cancelled", "no_show"] as PickupStatus[] } };
+  const after = { returnDocument: "after" } as const;
+  return (
+    (await PickupModel.findOneAndUpdate({ ...open, paid: { $ne: true } }, { $set: { paid: true, payMethod, cashReceived, paidDate: date } }, after).lean<PickupDoc>()) ??
+    (await PickupModel.findOneAndUpdate(open, { $set: { payMethod, cashReceived } }, after).lean<PickupDoc>())
+  );
+}
+
+/** A cancelled order that was paid: the money goes back on `date`. */
+export async function markRefunded(id: string, date: string): Promise<void> {
+  await connectToDatabase();
+  await PickupModel.updateOne({ _id: id, paid: true, refundDate: { $in: ["", null] } }, { $set: { refundDate: date } });
+}
+
+/** Orders for the days from `from` to `to`, oldest first. */
+export async function findPickupsBetween(from: string, to: string): Promise<PickupDoc[]> {
+  await connectToDatabase();
+  return PickupModel.find({ date: { $gte: from, $lte: to } }).sort({ date: 1, time: 1, createdAt: 1 }).lean<PickupDoc[]>();
+}
+
+/** Cash that came in and went back out on one trading day, in PKR. */
+export async function sumCash(date: string): Promise<{ sales: number; refunds: number }> {
+  await connectToDatabase();
+  const total = async (match: Record<string, unknown>) =>
+    (await PickupModel.aggregate<{ total: number }>([{ $match: { ...match, payMethod: "cash", paid: true } }, { $group: { _id: null, total: { $sum: "$total" } } }]))[0]?.total ?? 0;
+  const [sales, refunds] = await Promise.all([total({ paidDate: date }), total({ refundDate: date })]);
+  return { sales, refunds };
 }

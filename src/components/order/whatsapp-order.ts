@@ -30,8 +30,9 @@ export function whatsappOrderMessage({ items, total, slot, name, notes }: Whatsa
 }
 
 /** WhatsApp chat with an order that was also saved on the website, ready to send. */
-export function whatsappOrderLink(order: PickupConfirmationDTO, notes: string, origin: string): string {
+export function whatsappOrderLink(to: { whatsapp: string }, order: PickupConfirmationDTO, notes: string, origin: string): string {
   return whatsappLink(
+    to,
     whatsappOrderMessage({ items: order.items, total: order.total, slot: order, name: order.name, notes }, [
       `Order number: ${order.reference}`,
       `Follow it: ${origin}/my-order?order=${order.reference}`,

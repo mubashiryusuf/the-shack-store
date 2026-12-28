@@ -17,8 +17,8 @@ const LINKS: { href: string; label: string; icon: LucideIcon }[] = [
 ];
 
 /**
- * Main navigation: a crystal-glass dock floating at the bottom on every screen size.
- * Scrolling down shrinks it to icons, scrolling up brings the labels back, and a clearer
+ * Main navigation a crystal-glass dock floating at the bottom on every screen size, full width
+ * on phones. Scrolling down shrinks it to icons, scrolling up brings the labels back, and a clearer
  * piece of glass slides to the page you are on. Styles: ".crystal" and ".dock" in shack.css.
  */
 export function GlassDock() {

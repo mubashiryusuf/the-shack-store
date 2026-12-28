@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { ArrowUp, Bike, Clock3, MapPin, MessageCircle, Phone } from "lucide-react";
 import type { SiteSettingsDTO } from "@/modules/settings/settings.types";
-import { BUSINESS, FREE_DELIVERY, GENERAL_ENQUIRY, HOURS_DISPLAY, TEL_HREF, WEBSITE_ORDERS, mapLinks, whatsappLink } from "@/content/business";
+import { BUSINESS, FREE_DELIVERY, GENERAL_ENQUIRY, WEBSITE_ORDERS, whatsappLink } from "@/content/business";
+import { storeInfo } from "@/content/store-info";
 import { Container } from "@/components/ui/container";
 import { Logo } from "./logo";
 
@@ -11,6 +12,7 @@ const iconCls = "size-10 shrink-0 rounded-full bg-glow/10 p-2.5 text-glow ring-1
 
 /** Logo and slogan, link columns, contact details, the neon name and a legal bar. */
 export function SiteFooter({ settings, sections }: { settings: SiteSettingsDTO; sections: { slug: string; name: string }[] }) {
+  const info = storeInfo(settings);
   // Social links appear once they are filled in under Admin → Settings.
   const social = [
     { label: "Instagram", href: settings.instagramUrl || BUSINESS.instagramUrl },
@@ -84,27 +86,27 @@ export function SiteFooter({ settings, sections }: { settings: SiteSettingsDTO; 
         <div className="lg:col-span-3">
           <h2 className={headingCls}>Get in touch</h2>
           <address className="mt-4 grid gap-5 not-italic">
-            <a href={TEL_HREF} className="flex items-center gap-4 font-bold hover:text-glow">
+            <a href={info.telHref} className="flex items-center gap-4 font-bold hover:text-glow">
               <Phone className={iconCls} aria-hidden="true" />
-              {BUSINESS.phone}
+              {info.phone}
             </a>
-            <a href={whatsappLink(GENERAL_ENQUIRY)} target="_blank" rel="noopener noreferrer" data-wa="footer" className="flex items-center gap-4 font-bold hover:text-glow">
+            <a href={whatsappLink(info, GENERAL_ENQUIRY)} target="_blank" rel="noopener noreferrer" data-wa="footer" className="flex items-center gap-4 font-bold hover:text-glow">
               <MessageCircle className={iconCls} aria-hidden="true" />
               <span>
                 WhatsApp<span className="sr-only"> (opens in a new tab)</span>
               </span>
             </a>
-            <a href={mapLinks().directions} target="_blank" rel="noopener noreferrer" className="flex items-center gap-4 leading-snug hover:text-glow">
+            <a href={info.directions} target="_blank" rel="noopener noreferrer" className="flex items-center gap-4 leading-snug hover:text-glow">
               <MapPin className={iconCls} aria-hidden="true" />
               <span>
-                {BUSINESS.address}, {BUSINESS.city}
+                {info.address}
                 <span className="sr-only"> (opens Google Maps in a new tab)</span>
               </span>
             </a>
             <p className="flex items-center gap-4 leading-snug">
               <Clock3 className={iconCls} aria-hidden="true" />
               <span>
-                {HOURS_DISPLAY.map((h) => (
+                {info.hoursText.map((h) => (
                   <span key={h.days} className="block">
                     {h.days}, {h.hours}
                   </span>

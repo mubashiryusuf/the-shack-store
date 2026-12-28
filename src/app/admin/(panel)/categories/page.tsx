@@ -28,7 +28,7 @@ export default async function CategoriesPage() {
           <EmptyState
             icon={<FolderTree className="size-8" aria-hidden="true" />}
             title="No sections yet"
-            description="Add a section before adding dishes."
+            description="Add a section before adding menu items."
             action={
               <Link href="/admin/categories/new" className={buttonClass("primary")}>
                 New section
@@ -41,7 +41,7 @@ export default async function CategoriesPage() {
               <tr>
                 <Th>Section</Th>
                 <Th>Slug</Th>
-                <Th className="text-right">Dishes</Th>
+                <Th className="text-right">Items</Th>
                 <Th className="text-right">Sort order</Th>
                 <Th>Status</Th>
                 <Th className="text-right">
