@@ -239,12 +239,12 @@ export function ProductOptionsEditor({
     <Card>
       <CardHeader
         title="Sizes and prices"
-        description="Optional. Add a size, number of pieces or flavour. Each one gets its own price, and customers pick one when they add the dish."
+        description="Optional. Add a size, number of pieces or flavour. Each one gets its own price, and customers pick one when they add the item."
       />
       <CardBody className="space-y-6">
         {groups.length === 0 ? (
           <div className="rounded-md border border-dashed border-neutral-300 bg-neutral-50 px-4 py-5 text-sm text-neutral-600">
-            <p className="font-medium text-neutral-900">This dish has a single price.</p>
+            <p className="font-medium text-neutral-900">This item has a single price.</p>
             <p className="mt-1">Add a group if customers can choose a size or flavour.</p>
           </div>
         ) : null}

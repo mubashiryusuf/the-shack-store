@@ -1,7 +1,7 @@
 /**
  * Search titles and intros for the menu section pages (/menu/burgers …), keyed by section slug.
  * Written around what people type: dish + "Park View City" + "Lahore". Sections added later in
- * Admin → Menu sections get the general wording in `sectionSeo`.
+ * Admin → Menu sections get the general wording in `sectionSeo`. A title or description typed there wins.
  */
 interface SectionSeo {
   /** Browser and Google title; " | The Shack" is added. */
@@ -23,9 +23,12 @@ const SEO: Record<string, SectionSeo> = {
   wraps: { title: "Chicken Wraps in Park View City, Lahore", description: "Chicken wraps made to order in Park View City, Lahore. See prices and order on WhatsApp." },
   sandwiches: { title: "Sandwiches in Park View City, Lahore", description: "Chicken tikka, fajita and club sandwiches in Park View City, Lahore. See prices and order on WhatsApp." },
   pastas: { title: "Pasta in Park View City, Lahore", description: "Creamy, saucy pasta to take away in Park View City, Lahore. See prices and order on WhatsApp." },
+  "dips-and-extras": { title: "Dips and Extras in Park View City, Lahore", description: "Dips, extra cheese and extra bread to go with your burger, pizza or wings in Park View City, Lahore. See prices and order on WhatsApp." },
+  drinks: { title: "Cold Drinks in Park View City, Lahore", description: "Cold soft drinks to go with your burger, pizza or shawarma in Park View City, Lahore. See prices and order on WhatsApp." },
   fries: { title: "Fries and Loaded Fries in Park View City, Lahore", description: "Salted, masala, curly and loaded fries in Park View City, Lahore. See prices and order on WhatsApp." },
 };
 
-export function sectionSeo(section: { slug: string; name: string }): SectionSeo {
-  return SEO[section.slug] ?? { title: `${section.name} in Park View City, Lahore`, description: `${section.name} at The Shack, Park View City, Lahore. See prices and order on WhatsApp.` };
+export function sectionSeo(section: { slug: string; name: string; seo?: Partial<SectionSeo> }): SectionSeo {
+  const written = SEO[section.slug] ?? { title: `${section.name} in Park View City, Lahore`, description: `${section.name} at The Shack, Park View City, Lahore. See prices and order on WhatsApp.` };
+  return { title: section.seo?.title || written.title, description: section.seo?.description || written.description };
 }

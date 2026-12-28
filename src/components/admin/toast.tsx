@@ -67,7 +67,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastContext.Provider value={api}>
       {children}
       <div
-        className="pointer-events-none fixed inset-x-0 bottom-0 z-[60] flex flex-col items-center gap-2 p-4 sm:items-end print:hidden"
+        className="pointer-events-none fixed inset-x-0 bottom-18 z-[60] flex flex-col items-center gap-2 p-4 sm:items-end print:hidden"
         aria-live="polite"
         aria-relevant="additions"
       >

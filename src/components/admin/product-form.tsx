@@ -493,7 +493,7 @@ export function ProductForm({ product, categories }: { product?: ProductDTO; cat
               description="Upload photos from your computer (they're resized automatically) or paste an image URL. The first image is the one guests see on the menu."
             />
             <CardBody className="space-y-3">
-              {state.images.length === 0 ? <p className="text-sm text-neutral-500">{builtIn ? "The site uses its built-in photo for this dish. Add your own to replace it." : "No images added yet."}</p> : null}
+              {state.images.length === 0 ? <p className="text-sm text-neutral-500">{builtIn ? "The site uses its built-in photo for this item. Add your own to replace it." : "No images added yet."}</p> : null}
               <ol className="space-y-3">
                 {state.images.map((img, i) => {
                   const urlErr = err(`images.${i}.url`);
@@ -599,7 +599,7 @@ export function ProductForm({ product, categories }: { product?: ProductDTO; cat
                 <div className="rounded-md border border-neutral-200 bg-neutral-50 px-4 py-3 text-sm text-neutral-700">
                   <p className="font-medium text-neutral-900">Set in the price table below</p>
                   <p className="mt-0.5">
-                    This dish has sizes or flavours, so the price customers see first is the cheapest available combination, and stock is the total of all combinations.
+                    This item has sizes or flavours, so the price customers see first is the cheapest available combination, and stock is the total of all combinations.
                   </p>
                   {derived ? (
                     <p className="mt-2 tabular-nums">
@@ -775,7 +775,7 @@ export function ProductForm({ product, categories }: { product?: ProductDTO; cat
                 </p>
               ) : null}
               {selectedCategory && !selectedCategory.isActive ? (
-                <p className="text-xs text-amber-800">This section is hidden, so the dish will not appear on the site until the section is active.</p>
+                <p className="text-xs text-amber-800">This section is hidden, so the item will not appear on the site until the section is active.</p>
               ) : null}
               <Checkbox
                 id="isActive"

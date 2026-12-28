@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { BUSINESS, GENERAL_ENQUIRY, whatsappLink } from "@/content/business";
+import { GENERAL_ENQUIRY, whatsappLink } from "@/content/business";
+import type { StoreInfo } from "@/content/store-info";
 import { LEGAL_LAST_UPDATED, type LegalSection } from "@/content/legal";
 import { Container } from "@/components/ui/container";
 
@@ -10,7 +11,7 @@ const lastUpdated = new Date(`${LEGAL_LAST_UPDATED}T00:00:00`).toLocaleDateStrin
 });
 
 /** Body of a policy page: a contents list, the numbered sections and a contact block. */
-export function LegalDocument({ sections }: { sections: LegalSection[] }) {
+export function LegalDocument({ sections, info }: { sections: LegalSection[]; info: StoreInfo }) {
   return (
     <section className="py-12 sm:py-16">
       <Container narrow>
@@ -39,7 +40,7 @@ export function LegalDocument({ sections }: { sections: LegalSection[] }) {
             <p className="mt-4 leading-relaxed text-silver-300">
               If you have any questions about this or an order, please get in touch. Message us on{" "}
               <a
-                href={whatsappLink(GENERAL_ENQUIRY)}
+                href={whatsappLink(info, GENERAL_ENQUIRY)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-gold-300 underline-offset-4 hover:underline"
@@ -47,12 +48,12 @@ export function LegalDocument({ sections }: { sections: LegalSection[] }) {
                 WhatsApp
                 <span className="sr-only"> (opens in a new tab)</span>
               </a>{" "}
-              or call {BUSINESS.phone}
-              {BUSINESS.email ? (
+              or call {info.phone}
+              {info.email ? (
                 <>
                   , or email{" "}
-                  <a href={`mailto:${BUSINESS.email}`} className="text-gold-300 underline-offset-4 hover:underline">
-                    {BUSINESS.email}
+                  <a href={`mailto:${info.email}`} className="text-gold-300 underline-offset-4 hover:underline">
+                    {info.email}
                   </a>
                 </>
               ) : null}

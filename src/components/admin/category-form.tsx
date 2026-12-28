@@ -220,7 +220,7 @@ export function CategoryForm({ category }: { category?: CategoryDTO }) {
             <Card>
               <CardHeader
                 title="Attribute template"
-                description="Suggested attribute labels for dishes in this section (e.g. Spice level, Serves, Allergens). Offered when adding a dish."
+                description="Suggested attribute labels for items in this section (e.g. Spice level, Serves, Allergens). Offered when adding an item."
               />
               <CardBody className="space-y-2">
                 {template.length === 0 ? <p className="text-sm text-neutral-500">No attribute labels yet.</p> : null}
@@ -284,7 +284,7 @@ export function CategoryForm({ category }: { category?: CategoryDTO }) {
               <Checkbox
                 id="isActive"
                 label="Active"
-                description="Hidden sections and their dishes do not show on the menu."
+                description="Hidden sections and their items do not show on the menu."
                 checked={isActive}
                 onChange={(e) => setIsActive(e.target.checked)}
               />
@@ -304,25 +304,23 @@ export function CategoryForm({ category }: { category?: CategoryDTO }) {
               </Field>
             </CardBody>
           </Card>
-          {ONLINE_CHECKOUT ? (
-            <Card>
-              <CardHeader title="Search engine listing" />
-              <CardBody className="space-y-4">
-                <Field id="seoTitle" label="SEO title" error={errors["seo.title"] ?? errors.seo} aside={<Counter value={seoTitle} max={70} />}>
-                  <Input id="seoTitle" value={seoTitle} invalid={!!errors["seo.title"]} onChange={(e) => setSeoTitle(e.target.value)} />
-                </Field>
-                <Field id="seoDescription" label="SEO description" error={errors["seo.description"]} aside={<Counter value={seoDescription} max={170} />}>
-                  <Textarea
-                    id="seoDescription"
-                    rows={3}
-                    value={seoDescription}
-                    invalid={!!errors["seo.description"]}
-                    onChange={(e) => setSeoDescription(e.target.value)}
-                  />
-                </Field>
-              </CardBody>
-            </Card>
-          ) : null}
+          <Card>
+            <CardHeader title="Google search" description="Leave blank for the built-in wording. The description also shows at the top of the section's page." />
+            <CardBody className="space-y-4">
+              <Field id="seoTitle" label="Title" error={errors["seo.title"] ?? errors.seo} aside={<Counter value={seoTitle} max={70} />}>
+                <Input id="seoTitle" value={seoTitle} invalid={!!errors["seo.title"]} onChange={(e) => setSeoTitle(e.target.value)} />
+              </Field>
+              <Field id="seoDescription" label="Description" error={errors["seo.description"]} aside={<Counter value={seoDescription} max={170} />}>
+                <Textarea
+                  id="seoDescription"
+                  rows={3}
+                  value={seoDescription}
+                  invalid={!!errors["seo.description"]}
+                  onChange={(e) => setSeoDescription(e.target.value)}
+                />
+              </Field>
+            </CardBody>
+          </Card>
         </div>
       </div>
 

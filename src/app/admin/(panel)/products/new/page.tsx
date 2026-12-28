@@ -16,7 +16,7 @@ export default async function NewProductPage() {
         <ChevronLeft className="size-4" aria-hidden="true" />
         Menu items
       </Link>
-      <PageHeader title="Add menu item" description="Dishes are saved as drafts unless you tick Published." />
+      <PageHeader title="Add menu item" description="Items are saved as drafts unless you tick Published." />
       <ProductForm
         categories={categories.map((c) => ({ id: c.id, name: c.name, isActive: c.isActive, attributeTemplate: c.attributeTemplate }))}
       />

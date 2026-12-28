@@ -1,5 +1,6 @@
 import { Schema, deleteModel, model, models, type Model, type Types } from "mongoose";
-import { DEFAULT_SETTINGS } from "./settings.types";
+import type { HomeSettings } from "@/content/home";
+import { DEFAULT_SETTINGS, type OpeningDay } from "./settings.types";
 
 export const SETTINGS_KEY = "default";
 
@@ -16,6 +17,10 @@ export interface SiteSettingsDoc {
   facebookUrl: string;
   tiktokUrl: string;
   storeAddress: string;
+  locationNote: string;
+  mapPosition: string;
+  openingHours: OpeningDay[];
+  hoursConfirmed: boolean;
   currency: string;
   deliveryFee: number;
   freeDeliveryThreshold: number | null;
@@ -30,6 +35,10 @@ export interface SiteSettingsDoc {
   socialShowcase: { imageUrl: string; alt: string; link: string }[];
   gaMeasurementId: string;
   metaPixelId: string;
+  home?: Partial<HomeSettings>;
+  seoTitle: string;
+  seoDescription: string;
+  googleVerification: string;
   bankEnabled: boolean;
   bankName: string;
   bankAccountTitle: string;
@@ -64,6 +73,13 @@ const settingsSchema = new Schema<SiteSettingsDoc>(
     facebookUrl: str(d.facebookUrl, 2048),
     tiktokUrl: str(d.tiktokUrl, 2048),
     storeAddress: str(d.storeAddress, 500),
+    locationNote: str(d.locationNote, 120),
+    mapPosition: str(d.mapPosition, 60),
+    openingHours: {
+      type: [new Schema({ closed: Boolean, open: Number, close: Number }, { _id: false })],
+      default: () => d.openingHours.map((day) => ({ ...day })),
+    },
+    hoursConfirmed: { type: Boolean, default: d.hoursConfirmed },
     currency: str(d.currency, 3),
     deliveryFee: { type: Number, default: d.deliveryFee, min: 0 },
     freeDeliveryThreshold: { type: Number, default: d.freeDeliveryThreshold, min: 0 },
@@ -81,6 +97,11 @@ const settingsSchema = new Schema<SiteSettingsDoc>(
     },
     gaMeasurementId: str(d.gaMeasurementId, 20),
     metaPixelId: str(d.metaPixelId, 20),
+    // Checked by settings.validation.ts.
+    home: { type: Schema.Types.Mixed },
+    seoTitle: str(d.seoTitle, 70),
+    seoDescription: str(d.seoDescription, 170),
+    googleVerification: str(d.googleVerification, 100),
     bankEnabled: { type: Boolean, default: d.bankEnabled },
     bankName: str(d.bankName, 80),
     bankAccountTitle: str(d.bankAccountTitle, 100),

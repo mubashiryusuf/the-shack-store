@@ -4,8 +4,8 @@ import { Plus, ShoppingBag } from "lucide-react";
 import { WEBSITE_ORDERS } from "@/content/business";
 import { formatPrice } from "@/lib/utils";
 import { listPickups } from "@/modules/pickups/pickup.service";
-import { PICKUP_RULES, addDays, formatDay, isCalendarDate, kitchenNow } from "@/modules/pickups/pickup.rules";
-import { PICKUP_STATUSES, PICKUP_STATUS_LABELS } from "@/modules/pickups/pickup.types";
+import { PICKUP_RULES, addDays, formatDay, isCalendarDate, tradingNow } from "@/modules/pickups/pickup.rules";
+import { PICKUP_STATUSES, PICKUP_STATUS_LABELS, isSale } from "@/modules/pickups/pickup.types";
 import { Button, Card, EmptyState, Input, PageHeader, buttonClass } from "@/components/admin/ui";
 import { FilterSelect } from "@/components/admin/filter-bar";
 import { LiveRefresh } from "@/components/admin/live-refresh";
@@ -18,19 +18,23 @@ export default async function PickupsPage({ searchParams }: { searchParams: Prom
   const query = await searchParams;
   const date = typeof query.date === "string" && isCalendarDate(query.date) ? query.date : undefined;
   const status = PICKUP_STATUSES.find((s) => s === query.status);
-  const today = kitchenNow().date;
-  const orders = await listPickups({ date, status });
-  const total = orders.filter((o) => o.status !== "cancelled" && o.status !== "no_show").reduce((n, o) => n + o.total, 0);
+  const today = tradingNow().date;
+  const unpaid = query.unpaid === "1";
+  const orders = await listPickups(unpaid ? { unpaid: "1" } : { date, status });
+  const total = orders.filter(isSale).reduce((n, o) => n + o.total, 0);
 
   return (
     <>
       <LiveRefresh />
       <PageHeader
         title="Orders"
-        description={`${date ? formatDay(date) : "Today and later"}: ${formatPrice(total)}. ${WEBSITE_ORDERS ? `New orders appear here by themselves. Each pickup time takes ${PICKUP_RULES.ordersPerSlot} orders.` : "Customers order on WhatsApp. Add each order here to keep track of it."}`}
+        description={`${unpaid ? "Still to be paid, from any day" : date ? formatDay(date) : "Today and later"}: ${formatPrice(total)}. ${WEBSITE_ORDERS ? `New orders appear here by themselves. Each pickup time takes ${PICKUP_RULES.ordersPerSlot} orders.` : "Customers order on WhatsApp. Add each order in the point of sale."}`}
         actions={
           <>
-            {date ? (
+            <Link href={unpaid ? "/admin/pickups" : "/admin/pickups?unpaid=1"} className={buttonClass("outline")}>
+              {unpaid ? "All orders" : "Not paid"}
+            </Link>
+            {date && !unpaid ? (
               <>
                 <Link href={`/admin/pickups?date=${addDays(date, -1)}`} className={buttonClass("outline")}>
                   Day before
@@ -44,7 +48,7 @@ export default async function PickupsPage({ searchParams }: { searchParams: Prom
                 Today only
               </Link>
             )}
-            <Link href="/admin/pickups/new" className={buttonClass()}>
+            <Link href="/admin/pos" className={buttonClass()}>
               <Plus className="size-4" aria-hidden="true" />
               New order
             </Link>
@@ -76,9 +80,9 @@ export default async function PickupsPage({ searchParams }: { searchParams: Prom
           ) : null}
         </form>
         {orders.length === 0 ? (
-          <EmptyState icon={<ShoppingBag className="size-8" aria-hidden="true" />} title="No orders here" description={WEBSITE_ORDERS ? "Orders from the website show up as soon as customers place them." : "Add an order you took at the counter, on WhatsApp or by phone."} />
+          <EmptyState icon={<ShoppingBag className="size-8" aria-hidden="true" />} title={unpaid ? "Everything is paid" : "No orders here"} description={WEBSITE_ORDERS ? "Orders from the website show up as soon as customers place them." : "Add an order you took at the counter, on WhatsApp or by phone."} />
         ) : (
-          <PickupTable orders={orders} showDate={!date} />
+          <PickupTable orders={orders} showDate={!date || unpaid} />
         )}
       </Card>
     </>

@@ -116,10 +116,10 @@ export function DishSearch({ className }: { className?: string }) {
                 : !dishes
                   ? "Loading the menu…"
                   : !typed
-                    ? "Type a dish, or go to a section:"
+                    ? "Type what you want, or go to a section:"
                     : found.length === 0
                       ? `Nothing on the menu matches “${typed}”. Try one of these:`
-                      : `${found.length} ${found.length === 1 ? "dish" : "dishes"} found`}
+                      : `${found.length} ${found.length === 1 ? "item" : "items"} found`}
             </p>
             {failed && !dishes ? (
               <button type="button" onClick={load} className={btn("hot", "mt-3 ml-3 h-11 px-5")}>

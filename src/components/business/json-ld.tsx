@@ -1,4 +1,6 @@
-import { BUSINESS, HOURS_CONFIRMED, OPENING_HOURS_SCHEMA, TEL_HREF } from "@/content/business";
+import { BUSINESS, openingHoursSchema } from "@/content/business";
+import type { StoreInfo } from "@/content/store-info";
+import { dishPhoto } from "@/content/food";
 import { siteUrl } from "@/lib/env";
 import { effectivePrice, type ProductDTO } from "@/modules/products/product.types";
 
@@ -8,7 +10,7 @@ export function JsonLd({ data }: { data: unknown }) {
 }
 
 /** `social`: profile URLs from Admin → Settings. */
-export function restaurantJsonLd(social: (string | undefined)[] = []) {
+export function restaurantJsonLd(info: StoreInfo, social: (string | undefined)[] = []) {
   const base = siteUrl();
   const sameAs = [BUSINESS.instagramUrl, BUSINESS.facebookUrl, ...social].filter((u): u is string => Boolean(u && /^https:\/\//.test(u)));
   return {
@@ -19,9 +21,9 @@ export function restaurantJsonLd(social: (string | undefined)[] = []) {
     description: BUSINESS.description,
     url: `${base}/`,
     image: `${base}/opengraph-image.jpg`,
-    telephone: TEL_HREF.replace("tel:", ""),
-    address: { "@type": "PostalAddress", streetAddress: BUSINESS.address, addressLocality: BUSINESS.city, addressRegion: "Punjab", addressCountry: "PK" },
-    geo: { "@type": "GeoCoordinates", latitude: BUSINESS.geo.lat, longitude: BUSINESS.geo.lng },
+    telephone: info.telHref.replace("tel:", ""),
+    address: { "@type": "PostalAddress", streetAddress: info.address.replace(new RegExp(`,?\\s*${BUSINESS.city}\\.?$`, "i"), ""), addressLocality: BUSINESS.city, addressRegion: "Punjab", addressCountry: "PK" },
+    geo: { "@type": "GeoCoordinates", latitude: info.geo.lat, longitude: info.geo.lng },
     hasMap: BUSINESS.mapsUrl,
     servesCuisine: ["Burgers", "Fast food", "Pizza", "Shawarma", "Fried chicken"],
     menu: `${base}/menu`,
@@ -29,7 +31,7 @@ export function restaurantJsonLd(social: (string | undefined)[] = []) {
     currenciesAccepted: "PKR",
     potentialAction: { "@type": "OrderAction", target: `${base}/menu`, deliveryMethod: "http://purl.org/goodrelations/v1#DeliveryModePickUp" },
     // Never tell search engines hours the restaurant hasn't confirmed.
-    ...(HOURS_CONFIRMED ? { openingHoursSpecification: OPENING_HOURS_SCHEMA } : {}),
+    ...(info.hoursConfirmed ? { openingHoursSpecification: openingHoursSchema(info.hours) } : {}),
     ...(sameAs.length ? { sameAs: [...new Set(sameAs)] } : {}),
   };
 }
@@ -65,11 +67,13 @@ export function menuJsonLd(sections: Section[], path = "/menu") {
       ...(s.description ? { description: s.description } : {}),
       url: `${base}/menu/${s.slug}`,
       hasMenuItem: s.dishes.map((d) => {
+        const photo = dishPhoto(d);
         const sizes = d.variants.filter((v) => v.isActive);
         return {
           "@type": "MenuItem",
           name: d.name,
           ...(d.shortDescription ? { description: d.shortDescription } : {}),
+          ...(photo ? { image: new URL(photo, `${base}/`).href } : {}),
           offers: sizes.length ? sizes.map((v) => offer(effectivePrice(v), v.name)) : offer(effectivePrice(d)),
         };
       }),

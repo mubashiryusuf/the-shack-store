@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { Types } from "mongoose";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { DEFAULT_STORE_INFO } from "@/content/store-info";
 import { getOpenStatus, menuOrderMessage, whatsappLink } from "@/content/business";
 import { dishPhoto } from "@/content/food";
 import { MENU } from "@/content/menu";
@@ -390,7 +391,7 @@ describe("menu", () => {
   });
 
   it("writes one WhatsApp message for the whole order", () => {
-    const url = new URL(whatsappLink(menuOrderMessage([{ name: "Fire Dunk Burger", qty: 2 }])));
+    const url = new URL(whatsappLink(DEFAULT_STORE_INFO, menuOrderMessage([{ name: "Fire Dunk Burger", qty: 2 }])));
     expect(url.href.startsWith("https://wa.me/923116666926?")).toBe(true);
     expect(url.searchParams.get("text")).toBe("Hi The Shack, I'd like to order:\n2 x Fire Dunk Burger");
   });

@@ -1,11 +1,12 @@
 /**
  * Takeaway pickup rules. Pure and safe for browser and server code.
  *
- * PLACEHOLDERS: `ordersPerSlot`, `prepMinutes` and the opening hours behind the
- * slots (OPENING_HOURS in src/content/business.ts) are assumptions until the
- * restaurant confirms its real numbers. Change them here and everything follows.
+ * PLACEHOLDERS: `ordersPerSlot` and `prepMinutes` are assumptions until the restaurant
+ * confirms its real numbers. Change them here and everything follows.
+ *
+ * `hours` comes from Admin → Settings: always pass it (left out = the starting hours).
  */
-import { OPENING_HOURS } from "@/content/business";
+import { OPENING_HOURS, type WeekHours } from "@/content/business";
 import { STORE_TIMEZONE } from "@/lib/utils";
 import type { PickupDay } from "./pickup.types";
 
@@ -56,28 +57,37 @@ export function addDays(date: string, days: number): string {
   return new Date(new Date(`${date}T00:00:00Z`).getTime() + days * DAY_MS).toISOString().slice(0, 10);
 }
 
-const hoursOn = (date: string) => OPENING_HOURS[new Date(`${date}T00:00:00Z`).getUTCDay()];
+const hoursOn = (date: string, hours: WeekHours) => hours[new Date(`${date}T00:00:00Z`).getUTCDay()];
 
 /**
  * The working day the kitchen is in. At 12:30 AM on Sunday, with closing at 1 AM,
  * that is still Saturday, 1470 minutes in.
  */
-export function kitchenNow(now: Date = new Date()): { date: string; minutes: number } {
+export function kitchenNow(now: Date = new Date(), week: WeekHours = OPENING_HOURS): { date: string; minutes: number } {
   const clock = restaurantNow(now);
   const yesterday = addDays(clock.date, -1);
-  const hours = hoursOn(yesterday);
+  const hours = hoursOn(yesterday, week);
   return hours && clock.minutes + MIDNIGHT < hours.close ? { date: yesterday, minutes: clock.minutes + MIDNIGHT } : clock;
 }
 
+/**
+ * The day that sales, cash and expenses belong to. The kitchen's day ends at closing time, but the
+ * last customers pay and the drawer is counted after that, so staff stay on the same day until 6 AM.
+ */
+export function tradingNow(now: Date = new Date()): { date: string; minutes: number } {
+  const clock = restaurantNow(now);
+  return clock.minutes < 6 * 60 ? { date: addDays(clock.date, -1), minutes: clock.minutes + MIDNIGHT } : clock;
+}
+
 /** Days people can order for, the current working day first. */
-export function pickupDates(now: Date = new Date()): string[] {
-  const { date } = kitchenNow(now);
+export function pickupDates(now: Date = new Date(), week: WeekHours = OPENING_HOURS): string[] {
+  const { date } = kitchenNow(now, week);
   return Array.from({ length: PICKUP_RULES.daysAhead }, (_, i) => addDays(date, i));
 }
 
 /** Every pickup time on a working day: from one slot after opening to one slot before closing. */
-export function slotsForDate(date: string): number[] {
-  const hours = hoursOn(date);
+export function slotsForDate(date: string, week: WeekHours = OPENING_HOURS): number[] {
+  const hours = hoursOn(date, week);
   if (!hours) return [];
   const out: number[] = [];
   for (let t = hours.open + PICKUP_RULES.slotMinutes; t < hours.close; t += PICKUP_RULES.slotMinutes) out.push(t);
@@ -85,19 +95,19 @@ export function slotsForDate(date: string): number[] {
 }
 
 /** True when that time can still be chosen (ignores how busy it is). */
-export function isPickable(date: string, time: number, now: Date = new Date()): boolean {
-  const today = kitchenNow(now);
-  if (!isCalendarDate(date) || !pickupDates(now).includes(date) || !slotsForDate(date).includes(time)) return false;
+export function isPickable(date: string, time: number, now: Date = new Date(), week: WeekHours = OPENING_HOURS): boolean {
+  const today = kitchenNow(now, week);
+  if (!isCalendarDate(date) || !pickupDates(now, week).includes(date) || !slotsForDate(date, week).includes(time)) return false;
   return date > today.date || time >= today.minutes + PICKUP_RULES.prepMinutes;
 }
 
 /** The pickup times on offer, given how many orders each one already has (keyed `date#time`). Past times are left out. */
-export function pickupDays(taken: ReadonlyMap<string, number>, now: Date = new Date()): PickupDay[] {
-  return pickupDates(now)
+export function pickupDays(taken: ReadonlyMap<string, number>, now: Date = new Date(), week: WeekHours = OPENING_HOURS): PickupDay[] {
+  return pickupDates(now, week)
     .map((date) => ({
       date,
-      slots: slotsForDate(date)
-        .filter((time) => isPickable(date, time, now))
+      slots: slotsForDate(date, week)
+        .filter((time) => isPickable(date, time, now, week))
         .map((time) => ({ time, label: formatTime(time), available: (taken.get(slotKey(date, time)) ?? 0) < PICKUP_RULES.ordersPerSlot })),
     }))
     .filter((d) => d.slots.length > 0);

@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { MessageCircle } from "lucide-react";
-import { BUSINESS, LARGE_ORDER_ENQUIRY, TEL_HREF, WEBSITE_ORDERS, menuOrderMessage, whatsappLink } from "@/content/business";
+import { useStoreInfo } from "@/components/business/store-info-provider";
+import { LARGE_ORDER_ENQUIRY, WEBSITE_ORDERS, menuOrderMessage, whatsappLink, type WeekHours } from "@/content/business";
 import { newKey } from "@/lib/new-key";
 import { cn, formatPrice } from "@/lib/utils";
 import { PICKUP_RULES, addDays, formatDay, formatPickup, kitchenNow } from "@/modules/pickups/pickup.rules";
@@ -30,12 +31,13 @@ const FOCUS_ORDER = [
   ["phone", "phone"],
 ] as const;
 
-function dayLabel(date: string): string {
-  const today = kitchenNow().date;
+function dayLabel(date: string, hours: WeekHours): string {
+  const today = kitchenNow(new Date(), hours).date;
   return date === today ? "Today" : date === addDays(today, 1) ? "Tomorrow" : formatDay(date, "short");
 }
 
 export function OrderForm({ dishes, initialDays }: { dishes: OrderDish[]; initialDays: PickupDay[] }) {
+  const info = useStoreInfo();
   const router = useRouter();
   const basket = useBasket();
   const [days, setDays] = useState(initialDays);
@@ -108,7 +110,7 @@ export function OrderForm({ dishes, initialDays }: { dishes: OrderDish[]; initia
         <h2 ref={doneRef} tabIndex={-1} className="display text-5xl text-silver-50 outline-none sm:text-6xl">
           Now press send in WhatsApp
         </h2>
-        <p className="mt-5 text-lg leading-relaxed">Your dishes, quantities and total are written out in the chat. Your order reaches us when you send it, and we reply there to confirm.</p>
+        <p className="mt-5 text-lg leading-relaxed">Your items, quantities and total are written out in the chat. Your order reaches us when you send it, and we reply there to confirm.</p>
         <div className="mt-8 flex flex-wrap gap-4">
           <a href={sent.href} target="_blank" rel="noopener noreferrer" data-wa="order" className={btn("whatsapp", "h-13 px-7")}>
             <MessageCircle className="size-5" aria-hidden="true" />
@@ -181,12 +183,12 @@ export function OrderForm({ dishes, initialDays }: { dishes: OrderDish[]; initia
     const text = (name: string) => String(form.get(name) ?? "").trim();
 
     const missed: Errors = {};
-    if (lines.some((l) => l.soldOut)) missed.items = "Remove the dishes that are sold out";
+    if (lines.some((l) => l.soldOut)) missed.items = "Remove the items that are sold out";
     if (text("name").length < 2) missed.name = "Enter your name";
     if (!WEBSITE_ORDERS) {
       if (Object.keys(missed).length > 0) return showErrors(missed);
       const [name, notes] = [text("name"), text("notes")];
-      const href = whatsappLink(whatsappOrderMessage({ items: lines, total, slot, name, notes }));
+      const href = whatsappLink(info, whatsappOrderMessage({ items: lines, total, slot, name, notes }));
       openWhatsapp(href, "order");
       setErrors({});
       return setSent({ href, name, notes, open: true });
@@ -210,7 +212,7 @@ export function OrderForm({ dishes, initialDays }: { dishes: OrderDish[]; initia
     try {
       const { data } = await apiClient.post<PickupConfirmationDTO>("/pickups", { ...body, key: attempt.current.key });
       saveLastOrder({ reference: data.reference, phone });
-      const whatsapp = whatsappOrderLink(data, body.notes ?? "", window.location.origin);
+      const whatsapp = whatsappOrderLink(info, data, body.notes ?? "", window.location.origin);
       if (chat) chat.location.href = whatsapp;
       setDone({ order: data, whatsapp, viaWhatsapp });
       clearBasket();
@@ -290,7 +292,7 @@ export function OrderForm({ dishes, initialDays }: { dishes: OrderDish[]; initia
                     const open = d.slots.some((s) => s.available);
                     return (
                       <option key={d.date} value={d.date} disabled={!open}>
-                        {dayLabel(d.date)}
+                        {dayLabel(d.date, info.hours)}
                         {open ? "" : " (full)"}
                       </option>
                     );
@@ -313,8 +315,8 @@ export function OrderForm({ dishes, initialDays }: { dishes: OrderDish[]; initia
           ) : (
             <p className="text-lg">
               {failed ? "Pickup times didn't load." : "There are no pickup times left online."} Call{" "}
-              <a href={TEL_HREF} className="font-semibold text-gold-300 underline underline-offset-4">
-                {BUSINESS.phone}
+              <a href={info.telHref} className="font-semibold text-gold-300 underline underline-offset-4">
+                {info.phone}
               </a>{" "}
               to order{WEBSITE_ORDERS ? "" : ", or send your order and we'll agree a time in the chat"}.
             </p>
@@ -361,8 +363,8 @@ export function OrderForm({ dishes, initialDays }: { dishes: OrderDish[]; initia
         <FieldError id="form-error" message={errors.form} className="mt-3" />
         <p className="mt-5 leading-relaxed">
           {WEBSITE_ORDERS ? "Both ways save your order, so you can follow it on My order." : "WhatsApp opens with your whole order written out. Press send, and we reply to confirm it."} You pay at the counter. Want it delivered? Call{" "}
-          <a href={TEL_HREF} className="whitespace-nowrap underline underline-offset-4">
-            {BUSINESS.phone}
+          <a href={info.telHref} className="whitespace-nowrap underline underline-offset-4">
+            {info.phone}
           </a>
           , home delivery is free. See our{" "}
           <Link href="/terms" className="underline underline-offset-4">
@@ -375,7 +377,7 @@ export function OrderForm({ dishes, initialDays }: { dishes: OrderDish[]; initia
           .
         </p>
         {count >= PICKUP_RULES.maxItems || errors.form ? (
-          <a href={whatsappLink(count >= PICKUP_RULES.maxItems ? LARGE_ORDER_ENQUIRY : menuOrderMessage(lines))} target="_blank" rel="noopener noreferrer" data-wa="menu-order" className="mt-3 inline-flex min-h-11 items-center font-semibold text-silver-50 underline underline-offset-4">
+          <a href={whatsappLink(info, count >= PICKUP_RULES.maxItems ? LARGE_ORDER_ENQUIRY : menuOrderMessage(lines))} target="_blank" rel="noopener noreferrer" data-wa="menu-order" className="mt-3 inline-flex min-h-11 items-center font-semibold text-silver-50 underline underline-offset-4">
             {count >= PICKUP_RULES.maxItems ? "Need more? Ask on WhatsApp" : "Not working? Message us your order"}
             <span className="sr-only"> (opens in a new tab)</span>
           </a>

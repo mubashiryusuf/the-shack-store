@@ -28,6 +28,9 @@ async function main() {
   const { SiteSettingsModel } = await import("../src/modules/settings/settings.model");
   const { MediaModel } = await import("../src/modules/media/media.model");
   const { PickupModel, PickupSlotModel } = await import("../src/modules/pickups/pickup.model");
+  const { PromoModel } = await import("../src/modules/promos/promo.model");
+  const { ExpenseModel } = await import("../src/modules/cash/cash.model");
+  const { StockItemModel, StockMoveModel } = await import("../src/modules/stock/stock.model");
   const { ensureSettingsDocument } = await import("../src/modules/settings/settings.repository");
   const { ensureInitialAdmin } = await import("../src/modules/admin/admin.service");
   const { findCategoryBySlug, insertCategory } = await import("../src/modules/categories/category.repository");
@@ -38,7 +41,7 @@ async function main() {
 
   try {
     // 1. Indexes
-    for (const model of [AdminUserModel, CategoryModel, NewsletterSubscriberModel, OrderModel, ProductModel, SiteSettingsModel, MediaModel, PickupModel, PickupSlotModel]) {
+    for (const model of [AdminUserModel, CategoryModel, NewsletterSubscriberModel, OrderModel, ProductModel, SiteSettingsModel, MediaModel, PickupModel, PickupSlotModel, PromoModel, StockItemModel, StockMoveModel, ExpenseModel]) {
       await model.syncIndexes();
     }
     console.log("Indexes synced.");

@@ -1,3 +1,14 @@
+import { BUSINESS, OPENING_HOURS } from "@/content/business";
+import { EMPTY_HOME, type HomeSettings } from "@/content/home";
+
+/** Opening hours of one day, in minutes after midnight. `close` goes past 24 * 60 when it is after midnight. */
+export interface OpeningDay {
+  /** The times are kept, so opening again brings them back. */
+  closed: boolean;
+  open: number;
+  close: number;
+}
+
 export interface SocialShowcaseItem {
   imageUrl: string;
   alt: string;
@@ -34,7 +45,16 @@ export interface SiteSettingsDTO extends PaymentAccountSettings {
   instagramUrl: string;
   facebookUrl: string;
   tiktokUrl: string;
+  /** With the city. */
   storeAddress: string;
+  /** How to spot the place, e.g. the building it is in. */
+  locationNote: string;
+  /** "latitude, longitude" for the map and directions. */
+  mapPosition: string;
+  /** Seven days, Sunday first. */
+  openingHours: OpeningDay[];
+  /** The owner says the hours are right, so search engines may be told them. */
+  hoursConfirmed: boolean;
   currency: string;
   /** Flat delivery charge in whole PKR, charged on every order (100% and 50% advance). */
   deliveryFee: number;
@@ -54,6 +74,13 @@ export interface SiteSettingsDTO extends PaymentAccountSettings {
   gaMeasurementId: string;
   /** Meta (Facebook / Instagram) Pixel ID, digits only. Empty = the pixel is not loaded. Public by nature. */
   metaPixelId: string;
+  /** Words, photos and deals on the homepage (Admin → Homepage). */
+  home: HomeSettings;
+  /** The homepage's Google title and description. Empty = the wording in the code. */
+  seoTitle: string;
+  seoDescription: string;
+  /** Google Search Console's code, which proves the site is the owner's. Public by nature. */
+  googleVerification: string;
   updatedAt: string | null;
 }
 
@@ -83,12 +110,16 @@ export const DEFAULT_SETTINGS: Omit<SiteSettingsDTO, "updatedAt"> = {
   tagline: "Come hungry, leave happy",
   logoUrl: "",
   contactEmail: "",
-  contactPhone: "+92 311 6666926",
-  whatsappNumber: "+92 311 6666926",
+  contactPhone: BUSINESS.phone,
+  whatsappNumber: BUSINESS.phone,
   instagramUrl: "",
   facebookUrl: "",
   tiktokUrl: "",
-  storeAddress: "3 Broadway Commercial, Park View City, Lahore",
+  storeAddress: `${BUSINESS.address}, ${BUSINESS.city}`,
+  locationNote: BUSINESS.locationNote,
+  mapPosition: `${BUSINESS.geo.lat}, ${BUSINESS.geo.lng}`,
+  openingHours: Array.from({ length: 7 }, (_, day) => ({ closed: OPENING_HOURS[day] === null, open: OPENING_HOURS[day]?.open ?? 13 * 60, close: OPENING_HOURS[day]?.close ?? 25 * 60 })),
+  hoursConfirmed: false,
   currency: "PKR",
   deliveryFee: 250,
   freeDeliveryThreshold: null,
@@ -103,6 +134,10 @@ export const DEFAULT_SETTINGS: Omit<SiteSettingsDTO, "updatedAt"> = {
   socialShowcase: [],
   gaMeasurementId: "",
   metaPixelId: "",
+  home: EMPTY_HOME,
+  seoTitle: "",
+  seoDescription: "",
+  googleVerification: "",
   ...DEFAULT_PAYMENT_ACCOUNTS,
 };
 

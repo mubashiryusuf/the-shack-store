@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { BUSINESS, FREE_DELIVERY, WEBSITE_ORDERS } from "@/content/business";
+import { FREE_DELIVERY, WEBSITE_ORDERS } from "@/content/business";
 import { pageMetadata } from "@/lib/seo";
 import { PageHeader } from "@/components/ui/page-header";
 import { Container } from "@/components/ui/container";
 import { toOrderDish } from "@/components/order/dish";
 import { MenuBoard } from "@/components/menu/menu-board";
 import { JsonLd, menuJsonLd } from "@/components/business/json-ld";
-import { loadMenu } from "../_lib/queries";
+import { loadMenu, loadStoreInfo } from "../_lib/queries";
 
 export const metadata: Metadata = pageMetadata({
   title: "Menu and Prices: Burgers, Pizza, Shawarma, Deals",
@@ -15,7 +15,7 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default async function MenuPage() {
-  const sections = await loadMenu();
+  const [sections, info] = await Promise.all([loadMenu(), loadStoreInfo()]);
   return (
     <>
       <PageHeader
@@ -24,7 +24,7 @@ export default async function MenuPage() {
           <>
             {WEBSITE_ORDERS ? "Add what you want, then choose when to collect it." : "Add what you want, then send it to us on WhatsApp."} You pay at the counter.
             <span className="mt-2 block">
-              {FREE_DELIVERY}: <span className="whitespace-nowrap">{BUSINESS.phone}</span>.
+              {FREE_DELIVERY}: <span className="whitespace-nowrap">{info.phone}</span>.
             </span>
           </>
         }
@@ -43,7 +43,7 @@ export default async function MenuPage() {
         </>
       ) : (
         <Container className="py-20 text-lg">
-          The menu isn&apos;t online yet. Call {BUSINESS.phone} and we&apos;ll tell you what&apos;s cooking.
+          The menu isn&apos;t online yet. Call {info.phone} and we&apos;ll tell you what&apos;s cooking.
         </Container>
       )}
     </>

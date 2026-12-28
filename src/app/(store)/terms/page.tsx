@@ -3,6 +3,7 @@ import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { TERMS_SECTIONS } from "@/content/legal";
 import { PageHeader } from "@/components/ui/page-header";
+import { loadStoreInfo } from "../_lib/queries";
 import { LegalDocument } from "@/components/legal/legal-document";
 
 export const metadata: Metadata = pageMetadata({
@@ -12,7 +13,7 @@ export const metadata: Metadata = pageMetadata({
   path: "/terms",
 });
 
-export default function TermsPage() {
+export default async function TermsPage() {
   return (
     <>
       <PageHeader
@@ -27,7 +28,7 @@ export default function TermsPage() {
           </>
         }
       />
-      <LegalDocument sections={TERMS_SECTIONS} />
+      <LegalDocument sections={TERMS_SECTIONS} info={await loadStoreInfo()} />
     </>
   );
 }

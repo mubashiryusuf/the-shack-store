@@ -6,6 +6,7 @@ import { CircleCheck, Clock, Landmark, Palette } from "lucide-react";
 import type { OrderConfirmationDTO } from "@/modules/orders/order.types";
 import { PAYMENT_METHOD_LABELS, PAYMENT_PLAN_LABELS } from "@/modules/orders/order.types";
 import { orderWhatsAppMessage } from "@/modules/orders/order.messages";
+import { useStoreInfo } from "@/components/business/store-info-provider";
 import { whatsappLink } from "@/content/business";
 import { formatDateTime, formatPrice } from "@/lib/utils";
 import { buttonClasses } from "@/components/ui/button";
@@ -37,14 +38,15 @@ function parseOrder(raw: string | null): OrderConfirmationDTO | null {
 
 /** `emailEnabled`: whether the server can send email, so we only promise a copy when one is sent. */
 export function OrderSuccessView({ orderNumber, emailEnabled }: { orderNumber: string | null; emailEnabled: boolean }) {
+  const info = useStoreInfo();
   // undefined on the server / first hydration render; string|null once sessionStorage is read.
   const raw = useSyncExternalStore<string | null | undefined>(noopSubscribe, readLastOrder, () => undefined);
   const stored = useMemo(() => (raw === undefined ? null : parseOrder(raw)), [raw]);
   const order = stored && (!orderNumber || stored.orderNumber === orderNumber) ? stored : null;
   const displayNumber = order?.orderNumber ?? orderNumber;
   const confirmHref = order
-    ? whatsappLink(orderWhatsAppMessage(order))
-    : whatsappLink(`Hi The Shack, I have placed an order on your website${displayNumber ? ` (Order ID: ${displayNumber})` : ""} and uploaded my payment receipt.`);
+    ? whatsappLink(info, orderWhatsAppMessage(order))
+    : whatsappLink(info, `Hi The Shack, I have placed an order on your website${displayNumber ? ` (Order ID: ${displayNumber})` : ""} and uploaded my payment receipt.`);
 
   return (
     <div className="mx-auto max-w-3xl">

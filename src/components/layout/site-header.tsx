@@ -1,6 +1,7 @@
 import { Phone } from "lucide-react";
 import type { SiteSettingsDTO } from "@/modules/settings/settings.types";
-import { BUSINESS, FREE_DELIVERY, TEL_HREF } from "@/content/business";
+import { FREE_DELIVERY } from "@/content/business";
+import { storeInfo } from "@/content/store-info";
 import type { StoreTheme } from "@/lib/store-theme";
 import { DishSearch } from "@/components/menu/dish-search";
 import { Logo } from "./logo";
@@ -11,6 +12,7 @@ import { ThemeToggle } from "./theme-toggle";
  * never covers anything; getting around happens in <GlassDock> at the bottom.
  */
 export function SiteHeader({ settings, theme }: { settings: SiteSettingsDTO; theme: StoreTheme }) {
+  const info = storeInfo(settings);
   const announcement = settings.announcementEnabled ? settings.announcementText.trim() : "";
   return (
     <>
@@ -23,9 +25,9 @@ export function SiteHeader({ settings, theme }: { settings: SiteSettingsDTO; the
             <DishSearch className="size-11" />
             <ThemeToggle initial={theme} className="size-11" />
           </div>
-          <a href={TEL_HREF} className={"glass-pill press flex size-12 items-center justify-center gap-2.5 rounded-full font-semibold whitespace-nowrap max-[21.5rem]:hidden sm:w-auto sm:px-5"}>
+          <a href={info.telHref} className={"glass-pill press flex size-12 items-center justify-center gap-2.5 rounded-full font-semibold whitespace-nowrap max-[21.5rem]:hidden sm:w-auto sm:px-5"}>
             <Phone className="size-4.5" aria-hidden="true" strokeWidth={2.2} />
-            <span className="max-sm:sr-only">{BUSINESS.phone}</span>
+            <span className="max-sm:sr-only">{info.phone}</span>
           </a>
         </div>
       </header>

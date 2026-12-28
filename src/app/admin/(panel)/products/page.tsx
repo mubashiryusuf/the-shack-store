@@ -49,7 +49,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
     <>
       <PageHeader
         title="Menu items"
-        description="Dishes, prices and what shows on the site."
+        description="Items, prices and what shows on the site."
         actions={
           <Link href="/admin/products/new" className={buttonClass("primary")}>
             <Plus className="size-4" aria-hidden="true" />
@@ -59,7 +59,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
       />
 
       <Card className="overflow-hidden">
-        <FilterBar action="/admin/products" searchValue={search} searchPlaceholder="Search dishes by name" hasFilters={hasFilters}>
+        <FilterBar action="/admin/products" searchValue={search} searchPlaceholder="Search items by name" hasFilters={hasFilters}>
           <FilterSelect id="filter-category" name="categoryId" label="Section" defaultValue={categoryId}>
             <option value="">All sections</option>
             {categories.map((c) => (
@@ -93,8 +93,8 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
         {result.items.length === 0 ? (
           <EmptyState
             icon={<Package className="size-8" aria-hidden="true" />}
-            title={hasFilters ? "No dishes match these filters" : "No dishes yet"}
-            description={hasFilters ? "Try a different search or reset the filters." : "Add your first dish to build the menu."}
+            title={hasFilters ? "No items match these filters" : "No items yet"}
+            description={hasFilters ? "Try a different search or reset the filters." : "Add your first item to build the menu."}
             action={
               hasFilters ? (
                 <Link href="/admin/products" className={buttonClass("outline")}>
@@ -111,7 +111,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
           <TableWrap label="Menu items">
             <thead>
               <tr>
-                <Th>Dish</Th>
+                <Th>Item</Th>
                 <Th>Section</Th>
                 <Th className="text-right">Price</Th>
                 <Th className="text-right">Profit each</Th>

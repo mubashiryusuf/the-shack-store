@@ -25,7 +25,7 @@ export function CategoryDeleteButton({ id, name, productCount }: { id: string; n
       router.refresh();
     } catch (error) {
       if (error instanceof ApiClientError && error.code === "CONFLICT") {
-        setConflict(error.message || "This section still has dishes. Move or delete them first.");
+        setConflict(error.message || "This section still has menu items. Move or delete them first.");
       } else {
         handleError(error, "Could not delete the section.");
       }
@@ -54,7 +54,7 @@ export function CategoryDeleteButton({ id, name, productCount }: { id: string; n
         title={`Delete "${name}"?`}
         description={
           productCount && productCount > 0
-            ? `This section has ${productCount} dish${productCount === 1 ? "" : "es"}. Sections that still have dishes (including archived ones) cannot be deleted.`
+            ? `This section has ${productCount} menu item${productCount === 1 ? "" : "s"}. Sections that still have items (including archived ones) cannot be deleted.`
             : "This cannot be undone."
         }
         confirmLabel="Delete"

@@ -125,7 +125,7 @@ export function ProductRowActions({ product }: { product: RowProduct }) {
         open={confirmOpen}
         destructive
         title={`Delete "${product.name}"?`}
-        description="Dishes that were never ordered online are deleted permanently. Ones with orders are archived and unpublished instead, so order history stays intact."
+        description="Items that were never ordered online are deleted permanently. Ones with orders are archived and unpublished instead, so order history stays intact."
         confirmLabel="Delete"
         loading={busy === "delete"}
         onConfirm={remove}

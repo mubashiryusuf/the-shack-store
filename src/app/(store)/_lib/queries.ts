@@ -8,6 +8,7 @@
  */
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
+import { storeInfo, type StoreInfo } from "@/content/store-info";
 import type { StoreTag } from "@/lib/store-cache";
 import { getSettings } from "@/modules/settings/settings.service";
 import { listPublicCategories } from "@/modules/categories/category.service";
@@ -31,11 +32,16 @@ export const loadChromeSettings = cache(async (): Promise<SiteSettingsDTO> => {
   }
 });
 
+/** Phone, address, map and opening hours from Admin → Settings. */
+export const loadStoreInfo = async (): Promise<StoreInfo> => storeInfo(await loadChromeSettings());
+
 export interface MenuSectionView {
   id: string;
   name: string;
   slug: string;
   description: string;
+  /** Google title and description from the admin; empty = src/content/section-seo.ts. */
+  seo?: { title: string; description: string };
   dishes: ProductDTO[];
 }
 
@@ -44,7 +50,7 @@ const keptMenu = keep("menu", async (): Promise<MenuSectionView[]> => {
   const dishes = [...first.items];
   for (let page = 2; page <= first.totalPages; page++) dishes.push(...(await listPublicProducts({ limit: 48, page })).items);
   return categories
-    .map((c) => ({ id: c.id, name: c.name, slug: c.slug, description: c.description, dishes: dishes.filter((d) => d.category?.id === c.id) }))
+    .map((c) => ({ id: c.id, name: c.name, slug: c.slug, description: c.description, seo: c.seo, dishes: dishes.filter((d) => d.category?.id === c.id) }))
     .filter((s) => s.dishes.length > 0);
 });
 
